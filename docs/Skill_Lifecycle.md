@@ -26,6 +26,8 @@
    ```
    - `source` 相对上游仓库根；单技能仓库用 `"."`。
    - `exclude` 常见项：`.git`、`.github`、`.gitignore`、`.DS_Store`。
+   - 源级字段 `enabled` 默认 `true`。设为 `false` 会暂停抓取，包括按名称手动同步；不会归档技能或移除现有链接。确认原仓库重新公开或有可信迁移地址后，再恢复开关。
+   - 对包含大型无关资源的仓库可设 `sparse_checkout: true`。此时每条规则必须给出具体 `source`，不能是 `.`。首次检出前按这些路径限制工作树，例如 SenseNova 只取报告技能及根 `LICENSE`，不下载 `examples/` 的 LFS 文件。
 3. **重建索引**：`uv run --no-project python scripts/update_skills_index.py`（扫描 `skills/` 生成 `skills_index.json`；支持 YAML 块标量 description）。
 4. **更新文档**：同步 README 的计数、分类及上游源表，[技能目录](Skill_Guidelines.md)和[客户端链接统计](Symlink_Maintenance.md)。
 5. **补链**：`ln -s <repo>/skills/<name> ~/.agents/skills/<name>`（其他目标目录见符号链接文档）。
@@ -46,7 +48,7 @@ git mv skills/<name> archived/skills/<name>
 
 配套动作：
 
-1. **停用活跃同步**：从 `skills_sources.json` 中移除所有写入该活跃目录的规则或 `include` 项。默认只保留快照；若需持续同步归档，单独配置目标为 `archived/skills` 的规则。不要留下空的 `include`，同步脚本会把它视作复制整个源目录。
+1. **停用活跃同步**：从 `skills_sources.json` 中移除所有写入该活跃目录的规则或 `include` 项。默认只保留快照；若需持续同步归档，单独配置目标为 `archived/skills` 的规则。空的 `include` 会报配置错误；省略该字段才会复制整个源目录。
 2. **摘除链接**：核对[各客户端目录](Symlink_Maintenance.md)，只把原本指向该活跃目录的符号链接 `mv` 到 `~/.trash/` 下各自的子目录，不动同名实体目录或其他来源的链接。
 3. 按新增步骤重建索引并更新文档。确认归档项不再出现在 `oah list --skills` 中，且模板、脚本和许可仍可由 Git 跟踪。
 
@@ -56,10 +58,13 @@ git mv skills/<name> archived/skills/<name>
 
 `.github/workflows/sync-skills.yml` 只在定时或手动触发时运行。它不会直接写入 `main`，而是把成功的上游变化放到 `automation/skill-sync` 分支并创建或更新 PR。
 
-- 单个源克隆或复制失败不会抹掉该源的本地版本；失败源会写进 `sync-summary.md` 和 PR 描述。
-- 索引会在同步后重建；PR 可以包含其他成功源的更新。
-- 部分失败会让工作流显示失败，但不会阻止 PR 留下可审阅的成功部分。
-- 合并 PR 前应检查失败清单、第三方许可和删除项。`main` 不会因定时任务自动改变。
+- **查看结果**：运行页 Summary 显示已检查（不等于有更新）、主动跳过、临时告警和错误，以及索引和 PR 步骤的状态。源报告放在 runner 临时目录，作为 PR 正文，不会单独触发提交。
+- **跳过与告警**：4 个 SeaWork-Labs 来源暂停抓取。个别启用源出现 DNS、连接超时、HTTP 429 或 5xx 等临时错误，保留其旧版，其他成功源仍可生成 PR。
+- **阻止发布**：若本次尝试的源全部不可用、配置或复制规则有误、分支不存在、授权失败、文件复制或索引重建失败，不提交候选变更。PR 创建或更新失败也会使工作流失败。
+- **变更范围**：只比较并提交 `skills/`、`archived/skills/` 和 `skills_index.json`。无差异时不创建 PR。合并前检查变更内容、告警和第三方许可。
+- **权限**：仓库默认工作流权限使用只读。保持 Actions 的“允许 GitHub Actions 创建和批准拉取请求”开关开启，仅同步任务声明 `contents: write` 和 `pull-requests: write`，不自动批准 PR。
+
+本地复现时，在干净工作区执行 `SYNC_SUMMARY_FILE=/tmp/skill-sync-report.md bash scripts/sync_skills.sh`，再按新增步骤重建索引。只测试同步逻辑可运行 `bash scripts/test_skill_sync_pr.sh`，测试使用隔离的本地上游，不向 GitHub 写入。
 
 ## 恢复归档技能
 

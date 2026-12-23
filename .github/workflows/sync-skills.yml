@@ -6,59 +6,68 @@ on:
     - cron: '0 0 * * *'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: skill-sync
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync-skills:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq git rsync
+          sudo apt-get install -y git rsync
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
 
       - name: Run sync skills script
         id: sync
-        continue-on-error: true
         env:
           SYNC_SUMMARY_FILE: ${{ runner.temp }}/sync-summary.md
-        run: |
-          chmod +x scripts/sync_skills.sh
-          ./scripts/sync_skills.sh
+        run: bash scripts/sync_skills.sh
 
       - name: Rebuild skill index
+        id: index
         run: uv run --no-project python scripts/update_skills_index.py
 
       - name: Check for changes
         id: check_changes
         run: |
-          if [[ -n $(git status --porcelain) ]]; then
+          changes=$(git status --porcelain -- skills/ archived/skills/ skills_index.json)
+          if [[ -n "$changes" ]]; then
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
-            git status --short
+            printf '%s\n' "$changes"
           else
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create or update sync pull request
+        id: pr
         if: steps.check_changes.outputs.has_changes == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          add-paths: |
+            skills/
+            archived/skills/
+            skills_index.json
           base: main
           branch: automation/skill-sync
           delete-branch: true
@@ -67,8 +76,27 @@ jobs:
           body-path: ${{ runner.temp }}/sync-summary.md
           labels: automated,sync
 
-      - name: Report partial sync failure
-        if: steps.sync.outcome == 'failure'
+      - name: Publish sync summary
+        if: always()
+        env:
+          SYNC_SUMMARY_FILE: ${{ runner.temp }}/sync-summary.md
+          SYNC_RESULT: ${{ steps.sync.outcome }}
+          INDEX_RESULT: ${{ steps.index.outcome }}
+          PR_RESULT: ${{ steps.pr.outcome }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+          HAS_CHANGES: ${{ steps.check_changes.outputs.has_changes }}
         run: |
-          echo "::warning::One or more upstream sources failed. See sync-summary.md and the pull request body."
-          exit 1
+          {
+            if [[ -f "$SYNC_SUMMARY_FILE" ]]; then
+              cat "$SYNC_SUMMARY_FILE"
+            else
+              echo "No source report generated. Check the setup and sync logs."
+            fi
+            echo
+            echo "Sync: $SYNC_RESULT · Index: $INDEX_RESULT · PR: $PR_RESULT"
+            if [[ -n "$PR_URL" ]]; then
+              echo "Review: $PR_URL"
+            elif [[ "$HAS_CHANGES" == false ]]; then
+              echo "No skill changes; no PR needed."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

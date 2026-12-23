@@ -33,8 +33,8 @@ def extract_description(skill_path):
                 if (desc.startswith('"') and desc.endswith('"')) or (desc.startswith("'") and desc.endswith("'")):
                     desc = desc[1:-1].strip()
                 return desc
-    except Exception as e:
-        print(f"Error reading {skill_md_path}: {e}")
+    except OSError as e:
+        raise RuntimeError(f"Error reading {skill_md_path}: {e}") from e
         
     return ""
 
@@ -42,10 +42,6 @@ def update_index():
     skills_dir = "skills"
     index_path = "skills_index.json"
     
-    if not os.path.exists(skills_dir):
-        print(f"Error: {skills_dir} directory not found.")
-        return
-        
     skills = []
     
     for item in os.listdir(skills_dir):
@@ -56,29 +52,24 @@ def update_index():
                 continue
                 
             skill_md = os.path.join(item_path, "SKILL.md")
-            if os.path.exists(skill_md):
-                desc = extract_description(item_path)
-                
-                # You can optionally skip deprecated skills here if desired
-                # if desc.startswith("[Deprecated:"):
-                #     continue
-                
-                skills.append({
-                    "id": item,
-                    "path": f"skills/{item}",
-                    "name": item,
-                    "description": desc
-                })
+            desc = extract_description(item_path)
+            if not desc:
+                raise ValueError(f"Missing skill entry or description: {skill_md}")
+            skills.append({
+                "id": item,
+                "path": f"skills/{item}",
+                "name": item,
+                "description": desc
+            })
                 
     # Sort by id for consistency
     skills.sort(key=lambda x: x["id"])
     
-    try:
-        with open(index_path, "w", encoding="utf-8") as f:
-            json.dump(skills, f, indent=2, ensure_ascii=False)
-        print(f"Successfully updated {index_path} with {len(skills)} skills.")
-    except Exception as e:
-        print(f"Error writing to {index_path}: {e}")
+    if not skills:
+        raise ValueError("Refusing to publish an empty skill index")
+    with open(index_path, "w", encoding="utf-8") as f:
+        json.dump(skills, f, indent=2, ensure_ascii=False)
+    print(f"Successfully updated {index_path} with {len(skills)} skills.")
 
 if __name__ == "__main__":
     # Change working directory to project root if run from elsewhere

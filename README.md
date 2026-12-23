@@ -32,7 +32,7 @@
 ├── LICENSE-MIT         # 上游 open-agent-hub 的原始 MIT 许可
 ├── package.json        # CLI 配置与 npm 注册
 ├── skills_index.json   # 技能元数据全局索引
-├── skills_sources.json # 上游技能数据源配置（24 个源）
+├── skills_sources.json # 24 个上游源（20 个启用，4 个暂停）
 └── README.md           # 中文主文档（本文件）
 ```
 
@@ -69,7 +69,9 @@
 需要让任务持续运行时，应使用客户端的执行或调度功能。以 Droid 为例，[Missions](https://docs.factory.com/missions/overview.md) 用于分阶段推进目标，[循环提示](https://docs.factory.com/droid-cli/cli-reference.md#schedule-recurring-prompts)用于会话内周期检查，[Automations](https://docs.factory.com/automations/custom.md) 用于定时或事件触发。归档的 `harness-engineering` 和 `self-improvement-loops` 是设计方法，不会自动续跑任务。
 
 ### 自动同步
-- `.githooks/post-merge`：`git pull` 后自动同步 **officecli / science-skills / anysearch** 三个源，有变更自动提交
+- [Sync Skills](.github/workflows/sync-skills.yml) 每天 UTC 00:00 运行，也可在 Actions 中选择 main 手动触发。有实际差异时创建或更新 `automation/skill-sync` 到 `main` 的 PR，不直接推送或自动合并。
+- 在运行页 **Summary** 查看已检查、暂停、临时告警和错误。个别网络超时不会阻止其他源提交更新；配置、索引或 PR 操作出错仍会标红。详见[同步与排障](docs/Skill_Lifecycle.md#自动同步-pr)。
+- 本地 `.githooks/post-merge` 与 Actions 独立。启用该钩子后，合并时会同步 **officecli / science-skills / anysearch**，并可能自动提交 `skills/` 下的本地改动。
 
 ---
 
@@ -135,10 +137,10 @@ CLI 选项：`-p/--project`（项目级，默认）、`-g/--global`（全局）�
 
 ## 🔄 上游同步
 
-技能库来自多个开源社区，可随时拉取上游更新：
+本地同步需要 Git、rsync 和 uv（Python 3.9+）。以下命令会写入当前工作区，不创建 PR；如有未提交的技能修改，请先备份。
 
 ```bash
-# 同步所有配置的源
+# 同步所有启用的源
 oah sync
 
 # 同步指定源
@@ -162,10 +164,10 @@ bash scripts/sync_skills.sh <source-name>
 | anysearch | anysearch-ai/anysearch-skill | skills/anysearch-skill |
 | vercel-labs/agent-skills | vercel-labs/agent-skills | skills/（React、组合模式、Web 设计规范，共 3 个） |
 | notebooklm / planning-with-files / supabase/agent-skills / flight-expert | 各自上游 | skills/ |
-| minimax-docx / minimax-xlsx / pptx-generator / pdfkit-py | SeaWork-Labs | skills/ |
+| minimax-docx / minimax-xlsx / pptx-generator / pdfkit-py | SeaWork-Labs | 暂停同步，保留 `skills/` 中的可用版本 |
 | lieflat-less-ai-tone | larashero3-dotcom | skills/ |
 | reader-anchored-writing | [ZTJun/reader-anchored-writing](https://github.com/ZTJun/reader-anchored-writing)（[原仓库](https://github.com/D9N0042/reader-anchored-writing)） | skills/reader-anchored-writing |
-| sn-md-to-html-report | [OpenSenseNova/SenseNova-Skills](https://github.com/OpenSenseNova/SenseNova-Skills/tree/main/skills/sn-md-to-html-report) | skills/sn-md-to-html-report |
+| sn-md-to-html-report | [OpenSenseNova/SenseNova-Skills](https://github.com/OpenSenseNova/SenseNova-Skills/tree/main/skills/sn-md-to-html-report) | 稀疏检出技能目录和许可，写入 `skills/sn-md-to-html-report` |
 | quarto-authoring | [posit-dev/skills](https://github.com/posit-dev/skills/tree/main/quarto/quarto-authoring) | skills/quarto-authoring |
 | infographic-creator | [antvis/Infographic](https://github.com/antvis/Infographic/tree/main/skills/infographic-creator) | skills/infographic-creator |
 | slidev | [slidevjs/slidev](https://github.com/slidevjs/slidev/tree/main/skills/slidev) | skills/slidev |

@@ -236,7 +236,6 @@
                     "baoyu-comic",
                     "baoyu-article-illustrator",
                     "baoyu-cover-image",
-                    "baoyu-image-cards",
                     "baoyu-xhs-images",
                     "baoyu-compress-image"
                 ]
@@ -279,6 +278,7 @@
     },
     {
         "name": "minimax-docx",
+        "enabled": false,
         "repo_url": "https://github.com/SeaWork-Labs/minimax-docx.git",
         "branch": "main",
         "copy_rules": [
@@ -293,6 +293,7 @@
     },
     {
         "name": "minimax-xlsx",
+        "enabled": false,
         "repo_url": "https://github.com/SeaWork-Labs/minimax-xlsx.git",
         "branch": "main",
         "copy_rules": [
@@ -307,6 +308,7 @@
     },
     {
         "name": "pptx-generator",
+        "enabled": false,
         "repo_url": "https://github.com/SeaWork-Labs/pptx-generator.git",
         "branch": "main",
         "copy_rules": [
@@ -338,6 +340,7 @@
     },
     {
         "name": "pdfkit-py",
+        "enabled": false,
         "repo_url": "https://github.com/SeaWork-Labs/pdfkit-py.git",
         "branch": "main",
         "copy_rules": [
@@ -369,6 +372,7 @@
     },
     {
         "name": "sn-md-to-html-report",
+        "sparse_checkout": true,
         "repo_url": "https://github.com/OpenSenseNova/SenseNova-Skills.git",
         "branch": "main",
         "copy_rules": [
