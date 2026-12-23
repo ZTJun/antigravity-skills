@@ -28,7 +28,8 @@
 ├── .githooks/          # post-merge：pull 后自动同步上游技能
 ├── AGENTS.md           # LLM 编码行为规范（仅本地使用，不同步远程）
 ├── SECURITY.md         # 安全策略
-├── LICENSE             # 仓库管理工具的 MIT 许可，第三方内容另见文末
+├── LICENSE             # 仓库自有内容的 MITNC-1.0 许可，第三方内容另见文末
+├── LICENSE-MIT         # 上游 open-agent-hub 的原始 MIT 许可
 ├── package.json        # CLI 配置与 npm 注册
 ├── skills_index.json   # 技能元数据全局索引
 ├── skills_sources.json # 上游技能数据源配置（24 个源）
@@ -246,7 +247,7 @@ bash scripts/sync_skills.sh <source-name>
 
 ## 📄 许可证
 
-根目录的 [MIT License](LICENSE) 适用于本项目自身的管理工具及原创内容，不替代 `skills/` 和 `archived/` 中第三方作品的许可。归档、修改目录名或纳入索引均不改变原有授权。
+根目录的 [MITNC-1.0](LICENSE) 适用于本 Fork 的原创增补、修改和管理工具；上游 open-agent-hub 的原始内容继续保留在 [LICENSE-MIT](LICENSE-MIT) 的 MIT 条款下。它不替代 `skills/` 和 `archived/` 中第三方作品的许可。归档、修改目录名或纳入索引均不改变原有授权。
 
 | 内容 | 授权与署名 |
 |---|---|

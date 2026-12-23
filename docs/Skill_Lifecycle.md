@@ -52,6 +52,15 @@ git mv skills/<name> archived/skills/<name>
 
 > 注意：sync 是 `rsync -a` **不带 `--delete`**，上游删除不会自动清本地，但摘了 include 后技能只会停在原地，需要时手动归档。
 
+## 自动同步 PR
+
+`.github/workflows/sync-skills.yml` 只在定时或手动触发时运行。它不会直接写入 `main`，而是把成功的上游变化放到 `automation/skill-sync` 分支并创建或更新 PR。
+
+- 单个源克隆或复制失败不会抹掉该源的本地版本；失败源会写进 `sync-summary.md` 和 PR 描述。
+- 索引会在同步后重建；PR 可以包含其他成功源的更新。
+- 部分失败会让工作流显示失败，但不会阻止 PR 留下可审阅的成功部分。
+- 合并 PR 前应检查失败清单、第三方许可和删除项。`main` 不会因定时任务自动改变。
+
 ## 恢复归档技能
 
 1. 在[归档目录](../archived/skills/)核对技能、依赖和许可。只查资料时直接阅读即可，无需恢复。
