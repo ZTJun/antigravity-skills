@@ -36,7 +36,7 @@ jobs:
         id: sync
         continue-on-error: true
         env:
-          SYNC_SUMMARY_FILE: sync-summary.md
+          SYNC_SUMMARY_FILE: ${{ runner.temp }}/sync-summary.md
         run: |
           chmod +x scripts/sync_skills.sh
           ./scripts/sync_skills.sh
@@ -64,7 +64,7 @@ jobs:
           delete-branch: true
           commit-message: "chore(sync): propose upstream skill updates"
           title: "chore(sync): propose upstream skill updates"
-          body-path: sync-summary.md
+          body-path: ${{ runner.temp }}/sync-summary.md
           labels: automated,sync
 
       - name: Report partial sync failure
