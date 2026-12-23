@@ -414,3 +414,4 @@ Check theorem IDs are unique and properly formatted.
 - [Quarto Books](https://quarto.org/docs/books/)
 - [Cross-References](https://quarto.org/docs/authoring/cross-references.html)
 - [Theorems](https://quarto.org/docs/authoring/cross-references.html#theorems-and-proofs)
+
