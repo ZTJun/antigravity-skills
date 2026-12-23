@@ -13,15 +13,9 @@
                 "include": [
                     "doc-coauthoring",
                     "frontend-design",
-                    "internal-comms",
                     "mcp-builder",
                     "skill-creator",
-                    "slack-gif-creator",
-                    "web-artifacts-builder",
                     "webapp-testing",
-                    "algorithmic-art",
-                    "brand-guidelines",
-                    "canvas-design",
                     "theme-factory"
                 ]
             }
@@ -151,22 +145,10 @@
                 "source": "skills",
                 "dest": "skills",
                 "include": [
-                    "advanced-evaluation",
                     "context-compression",
-                    "context-degradation",
-                    "context-fundamentals",
                     "context-optimization",
-                    "evaluation",
                     "filesystem-context",
-                    "harness-engineering",
-                    "hosted-agents",
-                    "latent-briefing",
-                    "long-horizon-prompting",
-                    "memory-systems",
-                    "multi-agent-patterns",
-                    "project-development",
-                    "self-improvement-loops",
-                    "tool-design"
+                    "memory-systems"
                 ],
                 "exclude": []
             },
@@ -218,7 +200,6 @@
                 "include": [
                     "react-best-practices",
                     "web-design-guidelines",
-                    "react-native-skills",
                     "composition-patterns"
                 ]
             }
@@ -266,11 +247,7 @@
                 "include": [
                     "baoyu-translate",
                     "baoyu-image-gen",
-                    "baoyu-imagine",
-                    "baoyu-infographic",
                     "baoyu-diagram",
-                    "baoyu-slide-deck",
-                    "baoyu-markdown-to-html",
                     "baoyu-wechat-summary",
                     "baoyu-youtube-transcript",
                     "baoyu-url-to-markdown",
@@ -370,6 +347,98 @@
                 "exclude": [
                     ".DS_Store"
                 ]
+            }
+        ]
+    },
+    {
+        "name": "reader-anchored-writing",
+        "repo_url": "https://github.com/ZTJun/reader-anchored-writing.git",
+        "branch": "main",
+        "copy_rules": [
+            {
+                "source": ".",
+                "dest": "skills/reader-anchored-writing",
+                "exclude": [
+                    ".git",
+                    ".github",
+                    ".gitignore",
+                    ".DS_Store"
+                ]
+            }
+        ]
+    },
+    {
+        "name": "sn-md-to-html-report",
+        "repo_url": "https://github.com/OpenSenseNova/SenseNova-Skills.git",
+        "branch": "main",
+        "copy_rules": [
+            {
+                "source": "skills/sn-md-to-html-report",
+                "dest": "skills/sn-md-to-html-report"
+            },
+            {
+                "source": "LICENSE",
+                "dest": "skills/sn-md-to-html-report"
+            }
+        ]
+    },
+    {
+        "name": "quarto-authoring",
+        "repo_url": "https://github.com/posit-dev/skills.git",
+        "branch": "main",
+        "copy_rules": [
+            {
+                "source": "quarto/quarto-authoring",
+                "dest": "skills/quarto-authoring"
+            },
+            {
+                "source": "LICENSE",
+                "dest": "skills/quarto-authoring"
+            }
+        ]
+    },
+    {
+        "name": "infographic-creator",
+        "repo_url": "https://github.com/antvis/Infographic.git",
+        "branch": "main",
+        "copy_rules": [
+            {
+                "source": "skills/infographic-creator",
+                "dest": "skills/infographic-creator"
+            },
+            {
+                "source": "LICENSE",
+                "dest": "skills/infographic-creator"
+            }
+        ]
+    },
+    {
+        "name": "slidev",
+        "repo_url": "https://github.com/slidevjs/slidev.git",
+        "branch": "main",
+        "copy_rules": [
+            {
+                "source": "skills/slidev",
+                "dest": "skills/slidev"
+            },
+            {
+                "source": "LICENSE",
+                "dest": "skills/slidev"
+            }
+        ]
+    },
+    {
+        "name": "frontend-slides",
+        "repo_url": "https://github.com/zarazhangrui/frontend-slides.git",
+        "branch": "main",
+        "copy_rules": [
+            {
+                "source": "plugins/frontend-slides/skills/frontend-slides",
+                "dest": "skills/frontend-slides"
+            },
+            {
+                "source": "LICENSE",
+                "dest": "skills/frontend-slides"
             }
         ]
     }

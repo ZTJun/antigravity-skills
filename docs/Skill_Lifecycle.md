@@ -26,8 +26,8 @@
    ```
    - `source` 相对上游仓库根；单技能仓库用 `"."`。
    - `exclude` 常见项：`.git`、`.github`、`.gitignore`、`.DS_Store`。
-3. **重建索引**：`python3 scripts/update_skills_index.py`（扫描 `skills/` 生成 `skills_index.json`；支持 YAML 块标量 description）。
-4. **更新 README**：技能计数、分类表数量、上游源表。
+3. **重建索引**：`uv run --no-project python scripts/update_skills_index.py`（扫描 `skills/` 生成 `skills_index.json`；支持 YAML 块标量 description）。
+4. **更新文档**：同步 README 的计数、分类及上游源表，[技能目录](Skill_Guidelines.md)和[客户端链接统计](Symlink_Maintenance.md)。
 5. **补链**：`ln -s <repo>/skills/<name> ~/.agents/skills/<name>`（其他目标目录见符号链接文档）。
 6. **验证**：name 与目录名一致、无 `.DS_Store`/本地路径泄漏、SKILL.md frontmatter 完整。
 
@@ -46,11 +46,18 @@ git mv skills/<name> archived/skills/<name>
 
 配套动作：
 
-1. **摘除 sources**：若来自上游，从 `skills_sources.json` 对应 `include` 列表移除（或删整个条目）——否则下次 sync 会拉回。
-2. **摘除链接**：把 `~/.agents/skills/<name>` 等目录中的符号链接 `mv` 到 `~/.trash/`（不要 `rm`）。
-3. 重建索引 + 更新 README（计数、分类、归档清单）。
+1. **停用活跃同步**：从 `skills_sources.json` 中移除所有写入该活跃目录的规则或 `include` 项。默认只保留快照；若需持续同步归档，单独配置目标为 `archived/skills` 的规则。不要留下空的 `include`，同步脚本会把它视作复制整个源目录。
+2. **摘除链接**：核对[各客户端目录](Symlink_Maintenance.md)，只把原本指向该活跃目录的符号链接 `mv` 到 `~/.trash/` 下各自的子目录，不动同名实体目录或其他来源的链接。
+3. 按新增步骤重建索引并更新文档。确认归档项不再出现在 `oah list --skills` 中，且模板、脚本和许可仍可由 Git 跟踪。
 
 > 注意：sync 是 `rsync -a` **不带 `--delete`**，上游删除不会自动清本地，但摘了 include 后技能只会停在原地，需要时手动归档。
+
+## 恢复归档技能
+
+1. 在[归档目录](../archived/skills/)核对技能、依赖和许可。只查资料时直接阅读即可，无需恢复。
+2. 确认 `skills/<name>` 没有同名项，再把 `archived/skills/<name>` 移回 `skills/<name>`。若只在某个项目使用，也可将副本放在该项目的技能目录，保持全局归档不变。
+3. 如需跟进上游，把目录名加回原来源的活跃 `include`，并移除它的归档同步项。例如 `react-native-skills` 属于 `vercel-labs/agent-skills`，`canvas-design` 属于 `anthropics-skills`，Agent 设计和评测模块属于 `context-engineering`。
+4. 重建索引，按需补回链接并更新文档。检查目录、索引和客户端都只出现一次；注册名以 `SKILL.md` 的 `name` 为准。
 
 ## 删除技能
 
@@ -61,7 +68,7 @@ git mv skills/<name> archived/skills/<name>
 ```bash
 # 活跃技能数（应与 index、README 计数一致）
 ls <repo>/skills | wc -l
-python3 -c "import json; print(len(json.load(open('<repo>/skills_index.json'))))"
+uv run --no-project python -c "import json; print(len(json.load(open('<repo>/skills_index.json'))))"
 
 # 死链扫描（所有链接目标）
 for d in ~/.agents/skills ~/.claude/skills ~/.config/opencode/skills ~/.zcode/skills; do

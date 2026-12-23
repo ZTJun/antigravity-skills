@@ -38,44 +38,33 @@ To maintain consistency, a skill prompt should follow this standard Markdown str
 
 ---
 
-## 🚀 Integrated Skills Catalog (Total: 79)
+## 🚀 Skills Catalog
+
+These 63 active entries use the directory IDs from [skills_index.json](../skills_index.json). Where the client uses a different skill name, the entry also gives the `name` declared in `SKILL.md`. The [archive](../archived/skills/) is for reference only. See [how to restore a skill](Skill_Lifecycle.md#恢复归档技能).
 
 ### 🎨 Creative & Design
 These skills focus on visual expression, UI/UX design, and artistic creation.
-*   **`@[algorithmic-art]`**: Create algorithmic and generative art using p5.js code.
-*   **`@[canvas-design]`**: Create posters and artworks (PNG/PDF output) based on design philosophies.
 *   **`@[json-canvas]`**: Create and edit JSON Canvas files (`.canvas`) with nodes, edges, and groups.
 *   **`@[frontend-design]`**: Create high-quality, production-grade frontend interfaces and Web components.
 *   **`@[ui-ux-pro-max]`**: Professional UI/UX design intelligence, providing design schemes for colors, layouts, and typography.
-*   **`@[web-artifacts-builder]`**: Build complex, modern Web apps (based on React, Tailwind, shadcn/ui).
 *   **`@[theme-factory]`**: Generate matching themes for documents, slides, HTML, etc.
-*   **`@[brand-guidelines]`**: Apply Anthropic's official brand design specifications (colors, typography, etc.).
-*   **`@[remotion]`**: Best practices for Remotion - Video creation in React.
+*   **`@[remotion]`** (`remotion-best-practices`): Create and render videos with React and Remotion.
 *   **`@[web-design-guidelines]`**: Review UI code for Web Interface Guidelines compliance.
-*   **`@[slack-gif-creator]`**: Create high-quality animated GIFs optimized specifically for Slack.
-*   **`@[baoyu-infographic]`**: Generate professional infographics with various layouts and styles.
+*   **`@[infographic-creator]`**: Create structured AntV infographics with HTML preview and SVG export.
 *   **`@[baoyu-diagram]`**: Generate structured diagrams from content.
-*   **`@[baoyu-imagine]`**: AI image generation wrapper for Midjourney or similar APIs.
-*   **`@[baoyu-image-gen]`**: [Deprecated] AI image generation with multiple APIs.
+*   **`@[baoyu-image-gen]`**: Generate images from prompts and references using a choice of providers.
 
-### 📢 Content & Publishing
-These skills focus on content generation, formatting, and publishing to social media.
-*   **`@[baoyu-xhs-images]`**: Xiaohongshu image card series generator with styles and layouts.
-*   **`@[baoyu-post-to-wechat]`**: Publish content to WeChat Official Account.
-*   **`@[baoyu-post-to-weibo]`**: Publish content to Weibo.
-*   **`@[baoyu-post-to-x]`**: Publish content to X (Twitter).
-*   **`@[baoyu-cover-image]`**: Generate professional cover images.
-*   **`@[baoyu-slide-deck]`**: Generate presentation slide decks.
-*   **`@[baoyu-comic]`**: Generate comic strips from content.
-*   **`@[baoyu-article-illustrator]`**: Generate illustrations for articles.
-*   **`@[baoyu-image-cards]`**: Generates infographic image card series with multiple styles and layouts (social media optimized).
+### 📢 Writing & Presentations
+*   **`@[reader-anchored-writing]`**: Reorganise an assistant's report around the reader's questions, without assuming access to the original conversation.
+*   **`@[lieflat-less-ai-tone]`**: Review Chinese prose for formulaic phrasing and revise the agreed passages.
+*   **`@[slidev]`**: Build technical presentations from Markdown and Vue, with code highlighting and interactive slides.
+*   **`@[frontend-slides]`**: Create standalone HTML presentations or convert PowerPoint decks to browser-based slides.
 
 ### 🛠️ Development & Engineering
 These skills cover the full lifecycle of coding, testing, debugging, and code review.
-*   **`@[composition-patterns]`**: React composition patterns for building scalable, flexible component libraries.
-*   **`@[react-best-practices]`**: Vercel's official React and Next.js performance optimization guidelines.
-*   **`@[react-native-skills]`**: React Native and Expo best practices for performant mobile apps.
-*   **`@[supabase-postgres-best-practices]`**: Postgres performance optimization and best practices from Supabase.
+*   **`@[composition-patterns]`** (`vercel-composition-patterns`): Compose reusable React components.
+*   **`@[react-best-practices]`** (`vercel-react-best-practices`): Apply Vercel's React and Next.js performance guidance.
+*   **`@[supabase-postgres-best-practices]`**: Design PostgreSQL schemas, migrations, indexes and row-level security policies, and diagnose slow queries on any PostgreSQL deployment.
 *   **`@[test-driven-development]`**: Test-Driven Development (TDD) - write tests before implementation code.
 *   **`@[systematic-debugging]`**: Systematic debugging for resolving bugs, test failures, or abnormal behaviors.
 *   **`@[webapp-testing]`**: Use Playwright for interactive testing and verification of local web applications.
@@ -83,31 +72,36 @@ These skills cover the full lifecycle of coding, testing, debugging, and code re
 *   **`@[requesting-code-review]`**: Proactively initiate code reviews to verify code quality before merging.
 *   **`@[finishing-a-development-branch]`**: Guide the finalization of a development branch (merges, PRs, cleanups).
 *   **`@[subagent-driven-development]`**: Coordinate multiple sub-agents to perform independent development tasks in parallel.
-*   **`@[claude-api]`**: Build apps with the Claude API or Anthropic SDK.
 *   **`@[baoyu-electron-extract]`**: Extracts resources and source code from installed Electron apps.
 
 ### 📄 Documentation & Office
 These skills are used for handling professional documents and office needs in various formats.
 *   **`@[doc-coauthoring]`**: Guide users through collaborative writing of structured documents (proposals, tech specs).
-*   **`@[obsidian-markdown]`**: Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, and properties.
-*   **`@[obsidian-bases]`**: Create and edit Obsidian Bases (`.base`) files with views, filters, formulas, and summaries.
-*   **`@[obsidian-cli]`**: Interact with Obsidian vaults using the Obsidian CLI from the command line.
+*   **`@[OfficeCli]`** (`officecli`): Inspect and edit Word, Excel and PowerPoint documents with the OfficeCLI command line.
 *   **`@[defuddle]`**: Extract clean markdown content from web pages using Defuddle CLI, removing clutter and navigation.
 *   **`@[minimax-docx]`**: Create, edit, and format DOCX via OpenXML SDK (.NET) with XSD validation (OOXML-compliant WordprocessingML).
 *   **`@[minimax-xlsx]`**: Create, read, analyze, edit, and validate Excel spreadsheets with zero format loss.
 *   **`@[pptx-generator]`**: Generate, edit, and read PowerPoint presentations via PptxGenJS and XML workflows.
 *   **`@[pdfkit-py]`**: Pure-Python PDF toolkit (~50 commands) covering reading, editing, conversion, forms, encryption, OCR — PyMuPDF backend with CJK support.
-*   **`@[internal-comms]`**: Draft corporate internal communication documents (weekly reports, announcements, FAQs).
-*   **`@[notebooklm]`**: Query Google NotebookLM notebooks for definitive, document-grounded answers.
+*   **`@[quarto-authoring]`**: Author Quarto reports, articles, websites and presentations in `.qmd` files.
+*   **`@[notebooklm]`**: Query sources in authorised Google NotebookLM notebooks using browser automation. Requires a signed-in browser session.
 *   **`@[baoyu-youtube-transcript]`**: Fetch and process YouTube video transcripts.
 *   **`@[baoyu-url-to-markdown]`**: Convert web page content to clean Markdown.
 *   **`@[baoyu-format-markdown]`**: Format and clean up Markdown files.
-*   **`@[baoyu-markdown-to-html]`**: Convert Markdown to styled HTML.
+*   **`@[sn-md-to-html-report]`**: Turn a Markdown report into a self-contained HTML feature page.
 *   **`@[baoyu-translate]`**: High-quality translation for articles and content.
-*   **`@[baoyu-compress-image]`**: Compress and optimize images.
 *   **`@[baoyu-danger-gemini-web]`**: Web automation or scraping using Gemini (experimental).
 *   **`@[baoyu-danger-x-to-markdown]`**: Convert X (Twitter) threads to Markdown.
 *   **`@[baoyu-wechat-summary]`**: Summarize WeChat group chat highlights and topics into structured digests.
+
+### Research & Search
+*   **`@[anysearch-skill]`** (`anysearch`): Search the web or a specific domain, run batched searches and extract web content.
+*   **`@[literature_search_arxiv]`** (`literature-search-arxiv`): Find preprints and retrieve paper metadata and full text from arXiv.
+*   **`@[literature_search_openalex]`** (`literature-search-openalex`): Search scholarly works and resolve authors, institutions and DOIs in OpenAlex.
+*   **`@[pymol]`**: Inspect, compare and render molecular structures in PyMOL.
+*   **`@[uv]`**: Check the availability of the uv Python package manager for dependent workflows.
+*   **`@[workflow_skill_creator]`** (`workflow-skill-creator`): Turn a completed workflow into a reusable skill.
+*   **`@[flight-expert]`**: Compare airfares and itinerary constraints with ITA Matrix.
 
 ### 📅 Planning & Workflow
 These skills help optimize workflows, task planning, and execution efficiency.
@@ -120,23 +114,11 @@ These skills help optimize workflows, task planning, and execution efficiency.
 *   **`@[using-superpowers]`**: Guide users to discover and use these advanced skills.
 
 ### 🧠 Core Cognition & Context
-These skills build the agent's mental models, memory systems, and context management capabilities.
-*   **`@[bdi-mental-states]`**: Simulate Agent's Belief-Desire-Intention (BDI) models.
-*   **`@[memory-systems]`**: Build long-term memory and entity tracking systems.
-*   **`@[context-fundamentals]`**: Understand and debug fundamental issues like context windows and attention.
-*   **`@[context-optimization]`**: Optimize context efficiency to reduce Token costs.
-*   **`@[context-compression]`**: Implement context compression and summarization to handle long window limits.
-*   **`@[context-degradation]`**: Diagnose and fix context degradation issues like "lost in the middle".
-*   **`@[filesystem-context]`**: Utilize the filesystem for dynamic context offloading and management.
-*   **`@[latent-briefing]`**: Share memory across agents at the representation level using KV cache compaction and Attention Matching.
-
-### 📐 System Design & Evaluation
-These skills focus on architectural design, tool building, and quality assessment of AI systems.
-*   **`@[project-development]`**: Full lifecycle design of LLM projects, including task-model matching and pipeline architecture.
-*   **`@[tool-design]`**: Design efficient and clear agent tool interfaces and MCP protocols.
-*   **`@[evaluation]`**: Establish multi-dimensional agent performance evaluation systems and quality gates.
-*   **`@[advanced-evaluation]`**: Implement advanced evaluation methods like LLM-as-a-Judge and pairwise comparison.
-*   **`@[harness-engineering]`**: Design control systems and boundaries for autonomous agent loops.
+These four skills guide context management. They do not schedule runs or keep sessions alive. Related modules mentioned in upstream reading lists may be [archived](../archived/skills/) rather than installed.
+*   **`@[memory-systems]`**: Design persistent retrieval and entity tracking across sessions.
+*   **`@[context-optimization]`**: Budget the context window and select which evidence to retrieve.
+*   **`@[context-compression]`**: Summarise long sessions while retaining decisions, risks and next steps.
+*   **`@[filesystem-context]`**: Store large outputs and handoff notes in files for later retrieval.
 
 ### 🧩 System Extension
 These skills allow agents to extend their own capability boundaries.
@@ -144,8 +126,6 @@ These skills allow agents to extend their own capability boundaries.
 *   **`@[skill-creator]`**: Create new skills or update existing ones.
 *   **`@[writing-skills]`**: A subset of tools to assist in writing, editing, and verifying skill files.
 *   **`@[dispatching-parallel-agents]`**: Dispatch parallel tasks to multiple agents for processing.
-*   **`@[multi-agent-patterns]`**: Design advanced multi-agent collaboration patterns like Supervisor or Swarm.
-*   **`@[hosted-agents]`**: Build and deploy sandboxed, persistently running background agents.
 
 ---
 
@@ -153,15 +133,15 @@ These skills allow agents to extend their own capability boundaries.
 
 This project integrates core ideas or skill implementations from the following excellent open-source projects. Respect to the original authors:
 
-- **[Anthropic Skills](https://github.com/anthropics/skills)**: Official API usage paradigms and skill definition references provided by Anthropic.
+- **[Anthropic Skills](https://github.com/anthropics/skills)**: Document collaboration, frontend design, theme creation, skill authoring, MCP development and web app testing.
 - **[UI/UX Pro Max Skills](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)**: Top-tier UI/UX design intelligence, providing full design schemes for colors, layouts, etc.
 - **[Superpowers](https://github.com/obra/superpowers)**: A toolkit and workflow inspiration aimed at giving LLMs "superpowers."
 - **[Planning with Files](https://github.com/OthmanAdi/planning-with-files)**: Implements a Manus-style file-based task planning system to enhance persistent memory for complex tasks.
 - **[NotebookLM](https://github.com/PleasePrompto/notebooklm-skill)**: Knowledge retrieval and Q&A skill implementation based on Google NotebookLM.
-- **[Agent-Skills-for-Context-Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering)**: In-depth Context Engineering skills covering compression, optimization, and degradation handling.
+- **[Agent-Skills-for-Context-Engineering](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering)**: Compression, optimisation, file-backed context and memory systems.
 - **[Obsidian Skills](https://github.com/kepano/obsidian-skills)**: Professional Obsidian integration skills, including JSON Canvas and enhanced Markdown support.
 - **[Remotion Skills](https://github.com/remotion-dev/skills)**: Official Remotion skills for AI agents to create videos programmatically.
 - **[Vercel Agent Skills](https://github.com/vercel-labs/agent-skills)**: Official Vercel skills for React best practices, composition patterns, and web design guidelines.
 - **[Supabase Agent Skills](https://github.com/supabase/agent-skills)**: Official Supabase skills for Postgres performance optimization and best practices.
-- **[Baoyu Skills](https://github.com/JimLiu/baoyu-skills)**: A collection of skills for content generation, publishing, and daily efficiency, including XHS image generator, infographic generator, and content converters.
+- **[Baoyu Skills](https://github.com/JimLiu/baoyu-skills)**: Translation, Markdown formatting, images, diagrams and content extraction.
 

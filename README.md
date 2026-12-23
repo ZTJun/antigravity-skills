@@ -10,9 +10,9 @@
 
 ```
 .
-├── skills/             # ★ 模块化技能库（79 个活跃技能）
-├── archived/           # ★ 归档区（仍保留上游同步）
-│   ├── skills/         #   13 个低频技能（发布/漫画/封面/Obsidian 等）
+├── skills/             # ★ 模块化技能库（63 个活跃技能）
+├── archived/           # ★ 归档区（部分保留上游同步）
+│   ├── skills/         #   35 个归档技能，不链接到客户端
 │   ├── docs/           #   旧版手册备份（中英双版）
 │   ├── CHANGELOG.md    #   原仓库版本历史
 │   ├── CONTRIBUTING.md #   贡献指南
@@ -28,10 +28,10 @@
 ├── .githooks/          # post-merge：pull 后自动同步上游技能
 ├── AGENTS.md           # LLM 编码行为规范（仅本地使用，不同步远程）
 ├── SECURITY.md         # 安全策略
-├── LICENSE             # MIT 开源协议
+├── LICENSE             # 仓库管理工具的 MIT 许可，第三方内容另见文末
 ├── package.json        # CLI 配置与 npm 注册
 ├── skills_index.json   # 技能元数据全局索引
-├── skills_sources.json # 上游技能数据源配置（12 个源）
+├── skills_sources.json # 上游技能数据源配置（24 个源）
 └── README.md           # 中文主文档（本文件）
 ```
 
@@ -42,7 +42,19 @@
 以下为 fork 后相对原仓库的改动：
 
 ### 归档整理（archived/）
-- **低频技能归档**（17 个，仍随上游同步到 `archived/skills/`）：`baoyu-post-to-wechat/-weibo/-x`（发布类）、`baoyu-comic`、`baoyu-article-illustrator`（漫画配图）、`baoyu-cover-image`、`baoyu-image-cards`、`baoyu-xhs-images`（封面卡片）、`baoyu-compress-image`、`bdi-mental-states`、`obsidian-cli/-markdown/-bases`、`docx`/`pptx`/`xlsx`/`pdf`（anthropic 办公四件套，已由 minimax-*/pdfkit-py 平替，不再同步）
+
+[归档区](archived/skills/)共有 35 个技能，不进入活跃索引，也不链接到客户端。12 个仍由上游同步到归档区，另外 23 个只保留快照。要重新启用，见[恢复步骤](docs/Skill_Lifecycle.md#恢复归档技能)。
+
+| 归档方式 | 数量 | 内容 |
+|---|---:|---|
+| 继续同步 | 12 | Baoyu 发布、漫画、配图、封面、卡片和压缩工具（8 个），`bdi-mental-states`，Obsidian 的 `cli`、`markdown`、`bases` |
+| 快照：旧版文档工具 | 4 | `docx`、`pptx`、`xlsx`、`pdf` |
+| 快照：设计、沟通与移动开发 | 4 | `algorithmic-art`、`internal-comms`、`canvas-design`、`react-native-skills` |
+| 快照：排版与演示 | 3 | `baoyu-markdown-to-html`、`baoyu-infographic`、`baoyu-slide-deck` |
+| 快照：上下文与多代理 | 6 | `context-fundamentals`、`context-degradation`、`latent-briefing`、`long-horizon-prompting`、`multi-agent-patterns`、`hosted-agents` |
+| 快照：系统设计与评测 | 6 | `evaluation`、`advanced-evaluation`、`harness-engineering`、`self-improvement-loops`、`tool-design`、`project-development` |
+
+- 只需参考写法时，可直接阅读 [3P 周报模板](archived/skills/internal-comms/examples/3p-updates.md)和[其他内部沟通模板](archived/skills/internal-comms/examples/)，不必重新启用技能。
 - **文档归档**：旧版双语文档、CHANGELOG、CONTRIBUTING、CLAUDE.md、GEMINI.md
 - `claude-api` 已移出仓库，独立存放，不再随本仓库同步
 
@@ -50,24 +62,42 @@
 - **remotion 细分技能**（12 个）已迁出至独立工作区，本仓库仅保留 `remotion` 主技能
 - **science-skills 精简集**：仅保留 `literature_search_arxiv`、`literature_search_openalex`、`uv`、`pymol`、`workflow_skill_creator`
 - **新增上游追踪**：`OfficeCli`（iOfficeAI/OfficeCLI）、`anysearch-skill`（anysearch-ai/anysearch-skill）、`science-skills`（google-deepmind/science-skills）
-- **上游来源修正**：`advanced-evaluation`、`context-*`、`memory-systems` 等实际来自 context-engineering 源
+- **上下文工程**：`context-compression` 负责压缩长对话，`context-optimization` 帮助分配上下文预算，`filesystem-context` 用文件交接进度，`memory-systems` 指导跨会话记忆设计。上游正文提到的其他模块是延伸阅读，不代表本仓库已启用它们。
+- **按用途保留**：`notebooklm` 用于查询已授权的 NotebookLM 资料库；`supabase-postgres-best-practices` 适用于自建或托管的 PostgreSQL，不限于 Supabase。
+
+需要让任务持续运行时，应使用客户端的执行或调度功能。以 Droid 为例，[Missions](https://docs.factory.com/missions/overview.md) 用于分阶段推进目标，[循环提示](https://docs.factory.com/droid-cli/cli-reference.md#schedule-recurring-prompts)用于会话内周期检查，[Automations](https://docs.factory.com/automations/custom.md) 用于定时或事件触发。归档的 `harness-engineering` 和 `self-improvement-loops` 是设计方法，不会自动续跑任务。
 
 ### 自动同步
 - `.githooks/post-merge`：`git pull` 后自动同步 **officecli / science-skills / anysearch** 三个源，有变更自动提交
 
 ---
 
-## 🧩 技能分类速览（79 个活跃技能）
+## 🧩 技能分类速览（63 个活跃技能）
+
+完整用途见[技能手册](docs/Skill_Guidelines.md)，实际目录与描述见[技能索引](skills_index.json)。
 
 | 类别 | 数量 | 示例 |
 |---|---|---|
 | 文档办公 | 5 | OfficeCli / minimax-docx / minimax-xlsx / pptx-generator / pdfkit-py |
-| 设计创作 | 8 | canvas-design / theme-factory / ui-ux-pro-max |
+| 设计创作 | 5 | infographic-creator / frontend-design / theme-factory / ui-ux-pro-max / remotion |
+| 网页报告与演示 | 4 | sn-md-to-html-report / quarto-authoring / slidev / frontend-slides |
 | Agent 流程（superpowers） | 14 | brainstorming / TDD / debugging |
-| 上下文工程（context-engineering） | 16 | context-* / evaluation / memory-systems |
-| 内容创作（baoyu） | 14 | translate / image-gen / diagram / wechat-summary |
+| 上下文工程（context-engineering） | 4 | context-compression / context-optimization / filesystem-context / memory-systems |
+| 内容创作（baoyu） | 10 | translate / image-gen / diagram / wechat-summary |
+| 写作与改稿 | 2 | reader-anchored-writing / lieflat-less-ai-tone |
 | 科学文献（science-skills） | 5 | literature_search_arxiv / openalex / uv / pymol / workflow_skill_creator |
-| 其他 | 17 | anysearch / notebooklm / react-* / supabase / defuddle / json-canvas / remotion / lieflat-less-ai-tone |
+| 其他 | 14 | anysearch / notebooklm / react-best-practices / composition-patterns / supabase / defuddle / json-canvas |
+
+### 报告、信息图与演示怎么选
+
+| 交付目标 | 技能 | 使用边界 |
+|---|---|---|
+| 中文专题页、独立 HTML 报告 | [sn-md-to-html-report](skills/sn-md-to-html-report/SKILL.md) | 按主题重新组织内容，默认单文件，不适合要求逐段保真的转换。 |
+| 技术文章、博客、可重复构建的报告 | [quarto-authoring](skills/quarto-authoring/SKILL.md) | 编写 `.qmd`；另需 [Quarto CLI](https://quarto.org/docs/download/)。用 `quarto render report.qmd --to html` 构建，单文件交付可设 `format.html.embed-resources: true`。 |
+| 可修改数据、导出 SVG 的信息图 | [infographic-creator](skills/infographic-creator/SKILL.md) | 使用 AntV Infographic；离线交付时检查外部脚本与字体。 |
+| 代码讲解、交互式技术演示 | [slidev](skills/slidev/SKILL.md) | Markdown/Vue 源可编辑，需 Node 和 Slidev；[导出的 PPTX](https://cn.sli.dev/guide/exporting) 每页是图片。 |
+| 浏览器直接打开的 HTML 演示 | [frontend-slides](skills/frontend-slides/SKILL.md) | 无需构建工具即可播放。外部字体或媒体需单独检查，导出及公开部署为可选步骤。 |
+| 可逐项编辑的 PowerPoint 文稿 | [pptx-generator](skills/pptx-generator/SKILL.md) | 使用原生文本、表格和图形，或基于已有模板修改。 |
 
 ---
 
@@ -121,23 +151,38 @@ bash scripts/sync_skills.sh <source-name>
 
 | 源 | 上游仓库 | 同步目标 |
 |---|---|---|
-| anthropics-skills | anthropics/skills | skills/（16 个） |
+| anthropics-skills | anthropics/skills | skills/（6 个） |
 | superpowers | obra/superpowers | skills/（14 个） |
-| context-engineering | muratcankoylan/Agent-Skills-for-Context-Engineering | skills/（16 个）+ archived（1） |
-| baoyu-skills | JimLiu/baoyu-skills | skills/（14 个）+ archived/skills（9 个） |
+| context-engineering | muratcankoylan/Agent-Skills-for-Context-Engineering | skills/（4 个）+ archived/skills（仅 bdi-mental-states） |
+| baoyu-skills | JimLiu/baoyu-skills | skills/（10 个）+ archived/skills（8 个现存） |
 | obsidian-skills | kepano/obsidian-skills | skills/（2 个）+ archived/skills（3 个） |
 | science-skills | google-deepmind/science-skills | skills/（5 个） |
 | officecli | iOfficeAI/OfficeCLI | skills/OfficeCli |
 | anysearch | anysearch-ai/anysearch-skill | skills/anysearch-skill |
-| notebooklm / planning-with-files / vercel-labs / supabase / remotion | 各自上游 | skills/ |
+| vercel-labs/agent-skills | vercel-labs/agent-skills | skills/（React、组合模式、Web 设计规范，共 3 个） |
+| notebooklm / planning-with-files / supabase/agent-skills / flight-expert | 各自上游 | skills/ |
 | minimax-docx / minimax-xlsx / pptx-generator / pdfkit-py | SeaWork-Labs | skills/ |
 | lieflat-less-ai-tone | larashero3-dotcom | skills/ |
+| reader-anchored-writing | [ZTJun/reader-anchored-writing](https://github.com/ZTJun/reader-anchored-writing)（[原仓库](https://github.com/D9N0042/reader-anchored-writing)） | skills/reader-anchored-writing |
+| sn-md-to-html-report | [OpenSenseNova/SenseNova-Skills](https://github.com/OpenSenseNova/SenseNova-Skills/tree/main/skills/sn-md-to-html-report) | skills/sn-md-to-html-report |
+| quarto-authoring | [posit-dev/skills](https://github.com/posit-dev/skills/tree/main/quarto/quarto-authoring) | skills/quarto-authoring |
+| infographic-creator | [antvis/Infographic](https://github.com/antvis/Infographic/tree/main/skills/infographic-creator) | skills/infographic-creator |
+| slidev | [slidevjs/slidev](https://github.com/slidevjs/slidev/tree/main/skills/slidev) | skills/slidev |
+| frontend-slides | [zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides/tree/main/plugins/frontend-slides/skills/frontend-slides) | skills/frontend-slides |
+
+`reader-anchored-writing` 从 Fork 的 main 分支同步。要跟进原作者的更新，先在 GitHub 上同步 Fork，再运行 `oah sync reader-anchored-writing`。
 
 ---
 
 ## 📝 备选工具备忘（未安装）
 
 以下项目调研后暂未纳入技能库，仅作备选记录（workaround）。
+
+### 多端分发与技术文档站（仅供参考）
+
+- **[WechatSync](https://github.com/wechatsync/Wechatsync/blob/v2/SKILL.md)**：通过浏览器扩展将 Markdown 或 HTML 写入知乎、掘金、微信公众号等平台的草稿箱，需连接已登录的浏览器。普通文章可直接分发；如果公众号需要专用内联样式、公式或 Mermaid 图片，先用[归档的排版工具](archived/skills/baoyu-markdown-to-html/SKILL.md)生成 HTML，再预览各平台草稿。写入草稿前确认目标账号和平台。
+- **[VitePress](https://vitepress.dev/zh/guide/what-is-vitepress)**：适合以 Markdown、Vue 组件和代码示例为主的项目手册。可参考 [Anthony Fu 的 VitePress 技能](https://github.com/antfu/skills/tree/main/skills/vitepress)。
+- **[Astro Starlight](https://starlight.astro.build/zh-cn/)**：适合需要导航、全文搜索和多语言版本的文档站点。只有一份独立报告时，无需引入站点框架。
 
 ### ruin-everything（浏览器自动化 MCP）
 
@@ -201,4 +246,14 @@ bash scripts/sync_skills.sh <source-name>
 
 ## 📄 许可证
 
-本项目基于 [MIT License](LICENSE)。归档技能与文档保留各自上游许可证。
+根目录的 [MIT License](LICENSE) 适用于本项目自身的管理工具及原创内容，不替代 `skills/` 和 `archived/` 中第三方作品的许可。归档、修改目录名或纳入索引均不改变原有授权。
+
+| 内容 | 授权与署名 |
+|---|---|
+| Baoyu、Context Engineering、UI UX Pro Max | MIT，原文及版权声明见 [Jim Liu](docs/licenses/baoyu-skills.txt)、[Context Engineering Agent Skills Contributors](docs/licenses/context-engineering.txt)、[Next Level Builder](skills/ui-ux-pro-max/LICENSE)。字体和外部素材另见[数据来源](skills/ui-ux-pro-max/data/data-provenance.json)及[字体许可](skills/ui-ux-pro-max/data/google-font-licenses.json)。 |
+| Vercel Agent Skills | [Vercel 上游声明为 MIT](https://github.com/vercel-labs/agent-skills#license)，包括已归档的 React Native 指南。 |
+| OfficeCLI、AnySearch | Apache-2.0。保留 [OfficeCLI 许可](skills/OfficeCli/LICENSE)及[声明](skills/OfficeCli/NOTICE)、[AnySearch 许可](skills/anysearch-skill/LICENSE)及[声明](skills/anysearch-skill/NOTICE)。 |
+| `reader-anchored-writing` | D9N0042 的[原作采用 MIT](skills/reader-anchored-writing/LICENSE-MIT)，本 Fork 的原创增补与修改采用 [MITNC-1.0](skills/reader-anchored-writing/LICENSE)。后者对特定主体及下游再授权设有限制，并非普通 MIT。 |
+| `lieflat-less-ai-tone` | shiujan 的 [CC BY-NC 4.0](skills/lieflat-less-ai-tone/LICENSE)，须署名，仅限非商业使用。 |
+
+以上列出部分来源。单独分发技能时，请一并保留适用的版权、许可和 `NOTICE` 文件，并核对其中的代码、字体及素材条款。未列明许可的内容（如 [Remotion 技能仓库](https://github.com/remotion-dev/skills)）不能据此视为 MIT 授权。

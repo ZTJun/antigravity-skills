@@ -6,18 +6,6 @@
     "description": "Create, analyze, proofread, and modify Office documents (.docx, .xlsx, .pptx) using the officecli CLI tool. Use when the user wants to create, inspect, check formatting, find issues, add charts, or modify Office documents."
   },
   {
-    "id": "advanced-evaluation",
-    "path": "skills/advanced-evaluation",
-    "name": "advanced-evaluation",
-    "description": "This skill should be used for advanced LLM evaluation: LLM-as-judge systems, direct scoring, pairwise comparison, rubric calibration, evaluator bias mitigation, confidence scoring, and automated quality assessment."
-  },
-  {
-    "id": "algorithmic-art",
-    "path": "skills/algorithmic-art",
-    "name": "algorithmic-art",
-    "description": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or particle systems. Create original algorithmic art rather than copying existing artists' work to avoid copyright violations."
-  },
-  {
     "id": "anysearch-skill",
     "path": "skills/anysearch-skill",
     "name": "anysearch-skill",
@@ -60,24 +48,6 @@
     "description": "AI image generation with OpenAI GPT Image 2.5, Azure OpenAI, Google, OpenRouter, DashScope, Z.AI GLM-Image, MiniMax, Jimeng, Seedream, Replicate and Agnes APIs. Supports text-to-image, reference images, aspect ratios, and batch generation from saved prompt files. Sequential by default; use batch parallel generation when the user already has multiple prompts or wants stable multi-image throughput. Use when user asks to generate, create, or draw images."
   },
   {
-    "id": "baoyu-infographic",
-    "path": "skills/baoyu-infographic",
-    "name": "baoyu-infographic",
-    "description": "Generate professional infographics with 21 layout types and 22 visual styles. Analyzes content, recommends layout×style combinations, and generates publication-ready infographics. Use when user asks to create \"infographic\", \"信息图\", \"visual summary\", \"可视化\", or \"高密度信息大图\"."
-  },
-  {
-    "id": "baoyu-markdown-to-html",
-    "path": "skills/baoyu-markdown-to-html",
-    "name": "baoyu-markdown-to-html",
-    "description": "Converts Markdown to styled HTML with WeChat-compatible themes. Supports code highlighting, math, Mermaid (rendered to PNG via headless Chrome), PlantUML, footnotes, alerts, infographics, and optional bottom citations for external links. Use when user asks for \"markdown to html\", \"convert md to html\", \"md 转 html\", \"微信外链转底部引用\", or needs styled HTML output from markdown."
-  },
-  {
-    "id": "baoyu-slide-deck",
-    "path": "skills/baoyu-slide-deck",
-    "name": "baoyu-slide-deck",
-    "description": "Generates professional slide deck images from content. Creates outlines with style instructions, then generates individual slide images. Use when user asks to \"create slides\", \"make a presentation\", \"generate deck\", \"slide deck\", or \"PPT\"."
-  },
-  {
     "id": "baoyu-translate",
     "path": "skills/baoyu-translate",
     "name": "baoyu-translate",
@@ -108,18 +78,6 @@
     "description": "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
   },
   {
-    "id": "brand-guidelines",
-    "path": "skills/brand-guidelines",
-    "name": "brand-guidelines",
-    "description": "Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidelines, visual formatting, or company design standards apply."
-  },
-  {
-    "id": "canvas-design",
-    "path": "skills/canvas-design",
-    "name": "canvas-design",
-    "description": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations."
-  },
-  {
     "id": "composition-patterns",
     "path": "skills/composition-patterns",
     "name": "composition-patterns",
@@ -130,18 +88,6 @@
     "path": "skills/context-compression",
     "name": "context-compression",
     "description": "This skill should be used when long-running agent sessions need context compression, structured summarization, compaction, token-per-task optimization, or durable handoff summaries that preserve decisions, files, risks, and next actions."
-  },
-  {
-    "id": "context-degradation",
-    "path": "skills/context-degradation",
-    "name": "context-degradation",
-    "description": "This skill should be used for diagnosing and mitigating context degradation: lost-in-middle failures, context poisoning, context clash, context confusion, attention-pattern issues, and agent performance degradation caused by accumulated or conflicting context."
-  },
-  {
-    "id": "context-fundamentals",
-    "path": "skills/context-fundamentals",
-    "name": "context-fundamentals",
-    "description": "This skill should be used to explain or reason about the foundational concepts of context engineering: what context is, the anatomy of a context window, how attention mechanics work, the U-shaped attention curve, why context quality matters more than quantity, and the mental models needed to interpret every other context-engineering decision. Use this for conceptual explanation, onboarding, and background reading. Route operational work to the specialized skills: debugging attention failures goes to context-degradation, token-efficiency work goes to context-optimization, conversation summarization goes to context-compression, and project-shape decisions go to project-development."
   },
   {
     "id": "context-optimization",
@@ -166,12 +112,6 @@
     "path": "skills/doc-coauthoring",
     "name": "doc-coauthoring",
     "description": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow helps users efficiently transfer context, refine content through iteration, and verify the doc works for readers. Trigger when user mentions writing docs, creating proposals, drafting specs, or similar documentation tasks."
-  },
-  {
-    "id": "evaluation",
-    "path": "skills/evaluation",
-    "name": "evaluation",
-    "description": "This skill should be used when building agent evaluation systems: deterministic checks, regression suites, multi-dimensional rubrics, quality gates, production monitoring, baseline comparison, and outcome measurement for agent pipelines."
   },
   {
     "id": "executing-plans",
@@ -204,34 +144,22 @@
     "description": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults."
   },
   {
-    "id": "harness-engineering",
-    "path": "skills/harness-engineering",
-    "name": "harness-engineering",
-    "description": "This skill should be used when designing autonomous agent harnesses: research loops, evaluation scaffolds, locked and editable surfaces, durable logs, novelty gates, pruning, rollback, PR preparation, and human approval boundaries."
+    "id": "frontend-slides",
+    "path": "skills/frontend-slides",
+    "name": "frontend-slides",
+    "description": "Create stunning, animation-rich HTML presentations from scratch or by converting PowerPoint files. Use when the user wants to build a presentation, convert a PPT/PPTX to web, or create slides for a talk/pitch. Helps non-designers discover their aesthetic through visual exploration rather than abstract choices."
   },
   {
-    "id": "hosted-agents",
-    "path": "skills/hosted-agents",
-    "name": "hosted-agents",
-    "description": "This skill should be used when designing hosted or background agent infrastructure: sandboxed execution, remote coding environments, warm pools, session persistence, multiplayer collaboration, self-spawning agents, or Modal-style sandboxes."
-  },
-  {
-    "id": "internal-comms",
-    "path": "skills/internal-comms",
-    "name": "internal-comms",
-    "description": "A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Claude should use this skill whenever asked to write some sort of internal communications (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.)."
+    "id": "infographic-creator",
+    "path": "skills/infographic-creator",
+    "name": "infographic-creator",
+    "description": "基于给定文字内容创建精美信息图。当用户请求创建信息图时使用。"
   },
   {
     "id": "json-canvas",
     "path": "skills/json-canvas",
     "name": "json-canvas",
     "description": "Create and edit JSON Canvas files (.canvas) with nodes, edges, groups, and connections. Use when working with .canvas files, creating visual canvases, mind maps, flowcharts, or when the user mentions Canvas files in Obsidian."
-  },
-  {
-    "id": "latent-briefing",
-    "path": "skills/latent-briefing",
-    "name": "latent-briefing",
-    "description": "This skill should be used when the user asks to \\\"share memory between agents\\\", \\\"KV cache compaction for multi-agent\\\", \\\"orchestrator worker context\\\", \\\"latent briefing\\\", \\\"reduce worker tokens\\\", \\\"cross-agent memory without summarization\\\", or discusses Attention Matching compaction, recursive language models with workers, or token explosion in hierarchical agents."
   },
   {
     "id": "lieflat-less-ai-tone",
@@ -250,12 +178,6 @@
     "path": "skills/literature_search_openalex",
     "name": "literature_search_openalex",
     "description": "Query the OpenAlex scholarly database for research papers, authors, institutions, topics, sources, publishers, funders, geo-locations, and keywords. Use when searching academic papers, resolving DOIs, downloading open-access PDFs, finding an author's publications, aggregating bibliometric data (citation counts, h-index, impact factor), exploring the research taxonomies, or performing DOI lookups."
-  },
-  {
-    "id": "long-horizon-prompting",
-    "path": "skills/long-horizon-prompting",
-    "name": "long-horizon-prompting",
-    "description": "This skill should be used when writing, enhancing, or evaluating the launch prompt for a long-running autonomous agent or a parallel multi-agent orchestration attacking a hard problem: pseudo-formal task briefs that define terms and an exact success predicate linguistically, enumerate non-counting outcomes, set persistence rules with explicit stop and return conditions and effort floors, manage a diverse portfolio of parallel approaches with an approach registry and blocked-route bookkeeping, and gate the return on adversarial audit. Route agent topology and coordination protocols to multi-agent-patterns, runtime control surfaces and loop governance to harness-engineering, evaluator and quality-gate construction to evaluation, judge design to advanced-evaluation, and compaction or memory mechanics to context-compression and memory-systems."
   },
   {
     "id": "mcp-builder",
@@ -282,12 +204,6 @@
     "description": "Open, create, read, analyze, edit, or validate Excel/spreadsheet files (.xlsx, .xlsm, .csv, .tsv). Use when the user asks to create, build, modify, analyze, read, validate, or format any Excel spreadsheet, financial model, pivot table, or tabular data file. Covers: creating new xlsx from scratch, reading and analyzing existing files, editing existing xlsx with zero format loss, formula recalculation and validation, and applying professional financial formatting standards. Triggers on 'spreadsheet', 'Excel', '.xlsx', '.csv', 'pivot table', 'financial model', 'formula', or any request to produce tabular data in Excel format."
   },
   {
-    "id": "multi-agent-patterns",
-    "path": "skills/multi-agent-patterns",
-    "name": "multi-agent-patterns",
-    "description": "This skill should be used when designing multi-agent systems that need context isolation, supervisor or swarm coordination, explicit handoffs, parallel execution, or a decision on whether multiple agents are justified."
-  },
-  {
     "id": "notebooklm",
     "path": "skills/notebooklm",
     "name": "notebooklm",
@@ -303,7 +219,7 @@
     "id": "planning-with-files",
     "path": "skills/planning-with-files",
     "name": "planning-with-files",
-    "description": "Persistent file-based planning for multi-step AI-agent work. Keeps task_plan.md, findings.md, and progress.md on disk; lifecycle hooks inject selected project planning context. Automatic recovery reads project planning files only. Explicit session-catchup.py --metadata reads same-project local agent session records and emits aggregate counts only; --replay may emit bounded nonce-framed excerpts. Optional gated mode can request continuation only when the host supports it and never runs commands declared in Markdown. The skill has no network upload path. Use for research or work needing 5+ tool calls."
+    "description": "Persistent file-based planning for multi-step AI-agent work. Keeps task_plan.md, findings.md, and progress.md on disk; lifecycle hooks inject selected project planning context. Automatic recovery reads project planning files only. Explicit local history modes inspect project identity and parse matching sessions. --metadata gives counts, --replay gives bounded excerpts. Only an authorized verify-plan.py check launches the supplied command with caller privileges. Optional gated mode can request continuation only when the host supports it and never runs commands declared in Markdown. The skill has no network upload path. Use for research, saved plans, multi-step work, verification and handoffs."
   },
   {
     "id": "pptx-generator",
@@ -312,16 +228,16 @@
     "description": "Generate, edit, and read PowerPoint presentations. Create from scratch with PptxGenJS (cover, TOC, content, section divider, summary slides), edit existing PPTX via XML workflows, or extract text with markitdown. Triggers: PPT, PPTX, PowerPoint, presentation, slide, deck, slides."
   },
   {
-    "id": "project-development",
-    "path": "skills/project-development",
-    "name": "project-development",
-    "description": "This skill should be used for project-level decisions about LLM-powered systems: whether an LLM is the right primitive for the task at hand, the shape of a multi-stage batch or agent pipeline, token and cost estimation, choosing between single-agent and multi-agent at the project level, structured output design for downstream parsing, and structuring agent-assisted iteration. Use this when the unit of work is a whole project or a multi-stage pipeline. Route individual tool design to tool-design and individual skill-loading or context-budget tactics to context-optimization."
-  },
-  {
     "id": "pymol",
     "path": "skills/pymol",
     "name": "pymol",
     "description": "Visualize, analyze, and render protein and molecular structures using PyMOL. Use when the user wants to create images of protein structures, perform structural alignments or superposition, measure distances or contacts, highlight binding sites or active site residues, color by B-factor/pLDDT, or analyze protein-ligand interactions. Do not use for docking, molecular dynamics, or sequence-only analysis."
+  },
+  {
+    "id": "quarto-authoring",
+    "path": "skills/quarto-authoring",
+    "name": "quarto-authoring",
+    "description": "Use when the user is explicitly working with Quarto, .qmd files, _quarto.yml, Quarto projects, or Quarto features such as callouts, cross-references, citations, Mermaid diagrams, extensions, websites, books, presentations, and reports. Also use for explicit migration from or comparison with R Markdown, bookdown, blogdown, xaringan, distill, or Jupyter notebooks to Quarto. Do not use for general R Markdown or related-format questions unless Quarto or migration to Quarto is explicitly mentioned."
   },
   {
     "id": "react-best-practices",
@@ -330,10 +246,10 @@
     "description": "React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements."
   },
   {
-    "id": "react-native-skills",
-    "path": "skills/react-native-skills",
-    "name": "react-native-skills",
-    "description": "React Native and Expo best practices for building performant mobile apps. Use"
+    "id": "reader-anchored-writing",
+    "path": "skills/reader-anchored-writing",
+    "name": "reader-anchored-writing",
+    "description": "Use when a reader cannot follow the assistant's previous answer (「不懂」「没懂」「没听懂」「看不懂」, \"I don't get it\", \"this is unclear\"), requests /reader-anchored-writing with optional quick or full mode, or needs an assistant-written report, plan, checklist or summary for publication or forwarding. Not for editing the user's own writing."
   },
   {
     "id": "receiving-code-review",
@@ -354,22 +270,22 @@
     "description": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements"
   },
   {
-    "id": "self-improvement-loops",
-    "path": "skills/self-improvement-loops",
-    "name": "self-improvement-loops",
-    "description": "This skill should be used when the harness, scaffold, workflow, or optimizer itself is the optimization target: recursive self-improvement (RSI) loops, meta-harnesses, self-improving harnesses that mine their own failures and propose bounded edits, evolutionary or population-based search over agent scaffolds, acceptance gates for self-modifying systems, and agentic context evolution where the mechanism that produces context is versioned and evolved. Route governance of a single autonomous loop (locked surfaces, durable logs, rollback, novelty gates, approval boundaries) to harness-engineering, measurement and quality-gate design to evaluation, judge design to advanced-evaluation, and remote sandbox infrastructure to hosted-agents."
-  },
-  {
     "id": "skill-creator",
     "path": "skills/skill-creator",
     "name": "skill-creator",
     "description": "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy."
   },
   {
-    "id": "slack-gif-creator",
-    "path": "skills/slack-gif-creator",
-    "name": "slack-gif-creator",
-    "description": "Knowledge and utilities for creating animated GIFs optimized for Slack. Provides constraints, validation tools, and animation concepts. Use when users request animated GIFs for Slack like \"make me a GIF of X doing Y for Slack.\""
+    "id": "slidev",
+    "path": "skills/slidev",
+    "name": "slidev",
+    "description": "Create and present web-based slidedecks for developers using Slidev with Markdown, Vue components, code highlighting, animations, and interactive features. Use when building technical presentations, conference talks, code walkthroughs, teaching materials, or developer decks."
+  },
+  {
+    "id": "sn-md-to-html-report",
+    "path": "skills/sn-md-to-html-report",
+    "name": "sn-md-to-html-report",
+    "description": "将 Markdown 报告、研究笔记、行业分析、战略备忘录、技术白皮书、复盘、周报等长文档，重组并创作为有编辑判断、网页美感和证据秩序的自包含 HTML 专题页。用户要求“转成 HTML”“网页化报告”“美化报告”“做成专题页”“便于分享”“提升可读性/设计感”“把报告做成网页”时使用。必须先写 plan.md 再写 HTML，保留原文事实断言和结论强度，不套模板，不做机械 Markdown 转换。"
   },
   {
     "id": "subagent-driven-development",
@@ -402,16 +318,10 @@
     "description": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has been creating, or can generate a new theme on-the-fly."
   },
   {
-    "id": "tool-design",
-    "path": "skills/tool-design",
-    "name": "tool-design",
-    "description": "This skill should be used for the tool-interface layer of an agent system specifically: writing tool descriptions agents can route on, designing tool schemas and response formats, naming conventions, actionable error recovery messages, MCP server design, tool-set consolidation, and deciding when to add or remove an individual tool. Use this when the unit of work is a single tool or a set of tools. Route project-shape, pipeline architecture, and task-model-fit decisions to project-development; route deciding whether to introduce sub-agents to multi-agent-patterns."
-  },
-  {
     "id": "ui-ux-pro-max",
     "path": "skills/ui-ux-pro-max",
     "name": "ui-ux-pro-max",
-    "description": "UI/UX design intelligence for web and mobile. Includes 50+ styles, 161 color palettes, 57 font pairings, 161 product types, 99 UX guidelines, and 25 chart types across 10 stacks (React, Next.js, Vue, Svelte, SwiftUI, React Native, Flutter, Tailwind, shadcn/ui, and HTML/CSS). Actions: plan, build, create, design, implement, review, fix, improve, optimize, enhance, refactor, and check UI/UX code. Projects: website, landing page, dashboard, admin panel, e-commerce, SaaS, portfolio, blog, and mobile app. Elements: button, modal, navbar, sidebar, card, table, form, and chart. Styles: glassmorphism, claymorphism, minimalism, brutalism, neumorphism, bento grid, dark mode, responsive, skeuomorphism, and flat design. Topics: color systems, accessibility, animation, layout, typography, font pairing, spacing, interaction states, shadow, and gradient. Integrations: shadcn/ui MCP for component search and examples."
+    "description": "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 80 searchable styles (51 active), 194 product palettes and reasoning profiles, 74 font pairings, 141 UX guidelines, 105 icons, 20 GSAP presets, 25 chart types, and 23 stacks."
   },
   {
     "id": "using-git-worktrees",
@@ -436,12 +346,6 @@
     "path": "skills/verification-before-completion",
     "name": "verification-before-completion",
     "description": "Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always"
-  },
-  {
-    "id": "web-artifacts-builder",
-    "path": "skills/web-artifacts-builder",
-    "name": "web-artifacts-builder",
-    "description": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX artifacts."
   },
   {
     "id": "web-design-guidelines",

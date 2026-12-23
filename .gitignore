@@ -80,6 +80,12 @@ build/
 *.egg-info/
 
 examples
+!/archived/skills/internal-comms/examples/
+/archived/skills/internal-comms/examples/*
+!/archived/skills/internal-comms/examples/3p-updates.md
+!/archived/skills/internal-comms/examples/company-newsletter.md
+!/archived/skills/internal-comms/examples/faq-answers.md
+!/archived/skills/internal-comms/examples/general-comms.md
 .agent
 .claude
 .gemini
