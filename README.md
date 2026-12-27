@@ -1,5 +1,8 @@
 # open-agent-hub（antigravity-skills）
 
+> **源码可见 · [NCRL-1.0](LICENSE)**：仅适用于本 Fork 的原创增补和修改，上游作品及第三方内容保留原许可。商业链接须遵守第 2 节。
+> **AI 使用**：训练、评估或运行时集成前请查阅第 3–5 节。受约束方可能需要公开相关模型权重和推理代码。
+
 > 本仓库为 **ZTJun/antigravity-skills**（fork 自 [guanyang/open-agent-hub](https://github.com/guanyang/antigravity-skills)），在原仓库基础上做了个性化精简与归档整理。
 
 一个轻量、零依赖的 AI 编码助手能力管理仓库。通过一个命令，即可将**技能 (Skills)**、**专家角色 (Agents)** 与**快捷指令 (Commands)** 链接到你的项目工作区或全局配置目录（支持 Claude Code、Antigravity、Cursor、Codex 等）。
@@ -28,7 +31,7 @@
 ├── .githooks/          # post-merge：pull 后自动同步上游技能
 ├── AGENTS.md           # LLM 编码行为规范（仅本地使用，不同步远程）
 ├── SECURITY.md         # 安全策略
-├── LICENSE             # 仓库自有内容的 MITNC-1.0 许可，第三方内容另见文末
+├── LICENSE             # 仓库自有内容的 NCRL-1.0 许可，第三方内容另见文末
 ├── LICENSE-MIT         # 上游 open-agent-hub 的原始 MIT 许可
 ├── package.json        # CLI 配置与 npm 注册
 ├── skills_index.json   # 技能元数据全局索引
@@ -249,14 +252,16 @@ bash scripts/sync_skills.sh <source-name>
 
 ## 📄 许可证
 
-根目录的 [MITNC-1.0](LICENSE) 适用于本 Fork 的原创增补、修改和管理工具；上游 open-agent-hub 的原始内容继续保留在 [LICENSE-MIT](LICENSE-MIT) 的 MIT 条款下。它不替代 `skills/` 和 `archived/` 中第三方作品的许可。归档、修改目录名或纳入索引均不改变原有授权。
+根目录的 [NCRL-1.0](LICENSE) 适用于本 Fork 的原创增补、修改和管理工具；上游 open-agent-hub 的原始内容继续保留在 [LICENSE-MIT](LICENSE-MIT) 的 MIT 条款下。它不替代 `skills/` 和 `archived/` 中第三方作品的许可。归档、修改目录名或纳入索引均不改变原有授权。
 
 | 内容 | 授权与署名 |
 |---|---|
 | Baoyu、Context Engineering、UI UX Pro Max | MIT，原文及版权声明见 [Jim Liu](docs/licenses/baoyu-skills.txt)、[Context Engineering Agent Skills Contributors](docs/licenses/context-engineering.txt)、[Next Level Builder](skills/ui-ux-pro-max/LICENSE)。字体和外部素材另见[数据来源](skills/ui-ux-pro-max/data/data-provenance.json)及[字体许可](skills/ui-ux-pro-max/data/google-font-licenses.json)。 |
 | Vercel Agent Skills | [Vercel 上游声明为 MIT](https://github.com/vercel-labs/agent-skills#license)，包括已归档的 React Native 指南。 |
 | OfficeCLI、AnySearch | Apache-2.0。保留 [OfficeCLI 许可](skills/OfficeCli/LICENSE)及[声明](skills/OfficeCli/NOTICE)、[AnySearch 许可](skills/anysearch-skill/LICENSE)及[声明](skills/anysearch-skill/NOTICE)。 |
-| `reader-anchored-writing` | D9N0042 的[原作采用 MIT](skills/reader-anchored-writing/LICENSE-MIT)，本 Fork 的原创增补与修改采用 [MITNC-1.0](skills/reader-anchored-writing/LICENSE)。后者对特定主体及下游再授权设有限制，并非普通 MIT。 |
+| `reader-anchored-writing` | D9N0042 的[原作采用 MIT](skills/reader-anchored-writing/LICENSE-MIT)，本 Fork 的原创增补与修改采用 [NCRL-1.0](skills/reader-anchored-writing/LICENSE)。 |
 | `lieflat-less-ai-tone` | shiujan 的 [CC BY-NC 4.0](skills/lieflat-less-ai-tone/LICENSE)，须署名，仅限非商业使用。 |
 
 以上列出部分来源。单独分发技能时，请一并保留适用的版权、许可和 `NOTICE` 文件，并核对其中的代码、字体及素材条款。未列明许可的内容（如 [Remotion 技能仓库](https://github.com/remotion-dev/skills)）不能据此视为 MIT 授权。
+
+Copyright (c) 2026 ZTJun — 原创部分。此前已授出的许可继续有效。

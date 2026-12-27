@@ -95,7 +95,7 @@ jq -e '[.[] | select(.enabled == false) | .name] | sort == ["minimax-docx","mini
 jq -e '.[] | select(.name=="sn-md-to-html-report") | .sparse_checkout == true' "$ROOT/skills_sources.json" >/dev/null
 if grep -q '"baoyu-image-cards"' "$ROOT/skills_sources.json"; then exit 1; fi
 test -f "$ROOT/LICENSE-MIT"
-grep -q 'MITNC-1.0' "$ROOT/LICENSE"
+grep -q 'NCRL-1.0' "$ROOT/LICENSE"
 grep -q 'SEE LICENSE IN LICENSE' "$ROOT/package.json"
 
 echo "skill sync PR checks passed"

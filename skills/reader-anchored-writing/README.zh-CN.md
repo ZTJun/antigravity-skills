@@ -1,5 +1,8 @@
 # reader-anchored-writing
 
+> **源码可见 · [NCRL-1.0](LICENSE)**：仅适用于本 Fork 的原创增补和修改，上游作品及第三方内容保留原许可。商业链接须遵守第 2 节。
+> **AI 使用**：训练、评估或运行时集成前请查阅第 3–5 节。受约束方可能需要公开相关模型权重和推理代码。
+
 [English](README.md) | 简体中文
 
 一份汇报列出了文件、行号和搜索结果，你看完却还是不知道问题出在哪儿。这个技能让助手按你的问题重新组织它写的汇报、计划和摘要，让没参与对话的人也能读懂。检查方法参考了 Gopen 与 Swan（1990）、McNamara 等（1996）和 Mann 与 Thompson（1988）的研究。
@@ -147,4 +150,6 @@ git clone https://github.com/ZTJun/reader-anchored-writing.git ~/.agents/skills/
 
 ## 许可证
 
-本分支的原创增补和修改采用 [MITNC-1.0](LICENSE) 许可。D9N0042 的[上游原作](https://github.com/D9N0042/reader-anchored-writing)仍适用[原 MIT 许可](LICENSE-MIT)。
+本分支的原创增补和修改采用 [NCRL-1.0](LICENSE) 许可。D9N0042 的[上游原作](https://github.com/D9N0042/reader-anchored-writing)仍适用[原 MIT 许可](LICENSE-MIT)。
+
+Copyright (c) 2026 ZTJun — 原创部分。此前已授出的许可继续有效。

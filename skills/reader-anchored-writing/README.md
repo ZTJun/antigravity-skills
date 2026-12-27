@@ -1,5 +1,8 @@
 # reader-anchored-writing
 
+> **Source-available · [NCRL-1.0](LICENSE)** — Applies to this fork’s original additions and modifications. Third-party material retains its own terms. Commercial linking is subject to §2.
+> **AI use:** Check §§3–5 before training, evaluation or runtime integration. Covered parties may have to publish affected model weights and inference code.
+
 English | [简体中文](README.zh-CN.md)
 
 A report can name every file and still leave you asking what happened. This skill rewrites an assistant's reports, plans and summaries around your questions so that someone who missed the conversation can follow the answer. The checks draw on Gopen & Swan (1990), McNamara et al. (1996) and Mann & Thompson (1988).
@@ -145,4 +148,6 @@ Issues and pull requests are welcome. Especially useful contributions include a 
 
 ## License
 
-This fork's original additions and modifications are licensed under [MITNC-1.0](LICENSE). The [upstream work](https://github.com/D9N0042/reader-anchored-writing) by D9N0042 remains available under its [original MIT licence](LICENSE-MIT).
+This fork's original additions and modifications are licensed under [NCRL-1.0](LICENSE). The [upstream work](https://github.com/D9N0042/reader-anchored-writing) by D9N0042 remains available under its [original MIT licence](LICENSE-MIT).
+
+Copyright (c) 2026 ZTJun — Original contributions. Earlier grants remain valid.
