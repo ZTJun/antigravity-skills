@@ -1,0 +1,50 @@
+Copyright © 2017-present, [Encode OSS Ltd](https://www.encode.io/).
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--------------------------------------------------------------------------------
+
+Upstream source and references
+
+- Repository: Kludex/uvicorn — https://github.com/Kludex/uvicorn
+- License: BSD-3-Clause (GitHub repository license metadata)
+- License file: LICENSE.md at commit a99c1b76ee9caea67ff98e2ccc457bd372db193f
+  https://github.com/Kludex/uvicorn/blob/a99c1b76ee9caea67ff98e2ccc457bd372db193f/LICENSE.md
+- File referenced by K06: uvicorn/config.py at the same commit
+  https://github.com/Kludex/uvicorn/blob/a99c1b76ee9caea67ff98e2ccc457bd372db193f/uvicorn/config.py
+- K06 documentation: skills/anysearch-skill/docs/use-cases/locate-repo-config.md
+- K06 evidence:
+  skills/anysearch-skill/docs/use-cases/evidence/k06/K06_precision_response.txt
+  skills/anysearch-skill/docs/use-cases/evidence/k06/K06_read_response.txt
+- K06 response excerpts also include other files from the same Kludex/uvicorn
+  commit: tests/benchmarks/http.py, tests/test_config.py, uvicorn/workers.py,
+  tests/benchmarks/ws.py.
+- The K06 discovery requests name encode/uvicorn; that repository resolves to
+  Kludex/uvicorn.
+
+The license text above is copied verbatim from LICENSE.md at the pinned commit
+(blob a6bba14552c7673a7db57a5750ddb06508264273).
