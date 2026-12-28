@@ -96,6 +96,34 @@ expect_failure() {
 expect_failure bash scripts/sync_skills.sh unknown
 expect_failure bash scripts/sync_skills.sh offline
 grep -q 'No enabled source could be checked' "$SYNC_SUMMARY_FILE"
+
+# A parent repository's status may list only the nested repo, not its files.
+cp skills_sources.json "$TMP/original-sources.json"
+for kind in repo gitfile ignored link parent-link; do
+    parent="archived/skills/$kind"
+    target="$parent/deeper/LICENSE"
+    mkdir -p "$parent"
+    case "$kind" in
+        repo) git init -q "$parent" ;;
+        gitfile) git init -q --separate-git-dir="$TMP/metadata" "$parent" ;;
+        ignored) printf '/%s/\n' "$parent" >> .git/info/exclude ;;
+        parent-link) mkdir "$TMP/local-dir"; ln -s "$TMP/local-dir" "$parent/deeper" ;;
+    esac
+    mkdir -p "$parent/deeper"
+    if [[ "$kind" == link ]]; then ln -s "$TMP/local-file" "$target"; fi
+    printf 'keep local\n' > "$target"
+    jq --arg dir "$parent/deeper" '.[2].copy_rules = [{source:"LICENSE",dest:$dir}]' \
+        "$TMP/original-sources.json" > skills_sources.json
+    if [[ "$kind" == repo || "$kind" == gitfile || "$kind" == ignored ]]; then
+        bash scripts/sync_skills.sh demo --preview > "$TMP/preview"
+        grep -Fq "$target" "$TMP/preview"
+        grep -Fxq 'keep local' "$target"
+    fi
+    expect_failure bash scripts/sync_skills.sh demo
+    grep -Eq 'local changes|unsafe link|nested repository' "$SYNC_SUMMARY_FILE"
+    grep -Fxq 'keep local' "$target"
+done
+cp "$TMP/original-sources.json" skills_sources.json
 printf 'old copy\n' > skills/notebooklm/SKILL.md
 expect_failure uv run --no-project python -B scripts/maintain.py sync demo --apply
 grep -q 'local changes' "$SYNC_SUMMARY_FILE"

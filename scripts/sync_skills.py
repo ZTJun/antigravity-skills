@@ -118,6 +118,12 @@ def compare_payload(stage, preview):
         '--untracked-files=all', '--', 'skills', 'archived/skills'])
     dirty = {os.fsdecode(row[3:]) for row in status.split(b'\0') if row}
     for dest in changes:
+        # Git may report only a nested checkout's directory or gitlink.
+        for parent in dest.parents:
+            if parent == Path('.'):
+                break
+            if os.path.lexists(parent / '.git'):
+                raise ValueError(f'nested repository: {parent}')
         if str(dest) in dirty or (dest.exists() and not dest.is_file()):
             raise ValueError(f'local changes: {dest}')
     for dest in changes:
