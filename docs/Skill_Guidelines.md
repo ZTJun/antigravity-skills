@@ -29,7 +29,7 @@
 
 | 内容 | 授权与署名 |
 | --- | --- |
-| Baoyu、Context Engineering、UI UX Pro Max | MIT，版权声明见 [Jim Liu](licenses/baoyu-skills.txt)、[Context Engineering Agent Skills Contributors](licenses/context-engineering.txt)、[Next Level Builder](../skills/ui-ux-pro-max/LICENSE)。另见[数据来源](../skills/ui-ux-pro-max/data/data-provenance.json)和[字体许可](../skills/ui-ux-pro-max/data/google-font-licenses.json)。 |
+| Baoyu、Context Engineering | MIT，版权声明见 [Jim Liu](licenses/baoyu-skills.txt)、[Context Engineering Agent Skills Contributors](licenses/context-engineering.txt)。 |
 | Vercel Agent Skills | [上游声明为 MIT](https://github.com/vercel-labs/agent-skills#license)，包括归档的 React Native 指南。 |
 | OfficeCLI、AnySearch | Apache-2.0，保留 [OfficeCLI 许可](../skills/OfficeCli/LICENSE)及[声明](../skills/OfficeCli/NOTICE)、[AnySearch 许可](../skills/anysearch-skill/LICENSE)及[声明](../skills/anysearch-skill/NOTICE)。 |
 | reader-anchored-writing | D9N0042 的[原作](https://github.com/D9N0042/reader-anchored-writing)采用 [MIT](../skills/reader-anchored-writing/LICENSE-MIT)，[分支](https://github.com/ZTJun/reader-anchored-writing)的原创增补与修改采用 [NCRL-1.0](../skills/reader-anchored-writing/LICENSE)。 |

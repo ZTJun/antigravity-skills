@@ -11,12 +11,10 @@
                     "claude-api"
                 ],
                 "include": [
-                    "doc-coauthoring",
                     "frontend-design",
                     "mcp-builder",
                     "skill-creator",
-                    "webapp-testing",
-                    "theme-factory"
+                    "webapp-testing"
                 ]
             }
         ]

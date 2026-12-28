@@ -108,12 +108,6 @@
     "description": "Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies"
   },
   {
-    "id": "doc-coauthoring",
-    "path": "skills/doc-coauthoring",
-    "name": "doc-coauthoring",
-    "description": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow helps users efficiently transfer context, refine content through iteration, and verify the doc works for readers. Trigger when user mentions writing docs, creating proposals, drafting specs, or similar documentation tasks."
-  },
-  {
     "id": "executing-plans",
     "path": "skills/executing-plans",
     "name": "executing-plans",
@@ -310,18 +304,6 @@
     "path": "skills/test-driven-development",
     "name": "test-driven-development",
     "description": "Use when implementing any feature or bugfix, before writing implementation code"
-  },
-  {
-    "id": "theme-factory",
-    "path": "skills/theme-factory",
-    "name": "theme-factory",
-    "description": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has been creating, or can generate a new theme on-the-fly."
-  },
-  {
-    "id": "ui-ux-pro-max",
-    "path": "skills/ui-ux-pro-max",
-    "name": "ui-ux-pro-max",
-    "description": "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 80 searchable styles (51 active), 194 product palettes and reasoning profiles, 74 font pairings, 141 UX guidelines, 105 icons, 20 GSAP presets, 25 chart types, and 23 stacks."
   },
   {
     "id": "using-git-worktrees",
