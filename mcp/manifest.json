@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "servers": {
+    "deepseek-search": {
+      "tier": "recommended",
+      "description": "通过仓库脚本调用 DeepSeek 搜索，需要 DEEPSEEK_API_KEY。",
+      "config": { "type": "local", "enabled": false, "command": ["uv", "run", "{env:SKILLS_ROOT}/scripts/mcp/deepseek_search_mcp.py"] }
+    },
+    "anysearch": {
+      "tier": "recommended",
+      "description": "通过仓库脚本进行网络搜索，需要 ANYSEARCH_API_KEY。",
+      "config": { "type": "local", "enabled": false, "command": ["uv", "run", "{env:SKILLS_ROOT}/scripts/mcp/anysearch_mcp.py"] }
+    },
+    "fetch": {
+      "tier": "recommended",
+      "description": "通过 uvx 获取网页正文。",
+      "config": { "type": "local", "enabled": false, "command": ["uvx", "mcp-server-fetch"] }
+    },
+    "github-mcp-server": {
+      "tier": "optional",
+      "description": "访问 GitHub 仓库和议题，按需授权。",
+      "config": { "type": "remote", "enabled": false, "url": "https://api.githubcopilot.com/mcp" }
+    },
+    "yuanbao-search": {
+      "tier": "optional",
+      "description": "使用腾讯搜索服务，需提供服务地址和完整授权头。",
+      "config": { "type": "remote", "enabled": false, "url": "{env:YUANBAO_MCP_URL}", "oauth": false, "headers": { "Authorization": "{env:YUANBAO_AUTHORIZATION}" } }
+    },
+    "mcp-playwright": {
+      "tier": "optional",
+      "description": "通过 Playwright 自动化浏览器，需要 npx 和受支持的浏览器。",
+      "config": { "type": "local", "enabled": false, "command": ["npx", "-y", "@playwright/mcp@latest"] }
+    },
+    "blender": {
+      "tier": "local",
+      "description": "连接 Blender，需要本机插件和服务项目目录。",
+      "config": { "type": "local", "enabled": false, "command": ["uv", "--directory", "{env:BLENDER_MCP_DIR}", "run", "blender-mcp"] }
+    },
+    "cua": {
+      "tier": "local",
+      "description": "通过本机 Cua CLI 管理计算环境。",
+      "config": { "type": "local", "enabled": false, "command": ["cua", "mcp"] }
+    },
+    "unityMCP": {
+      "tier": "local",
+      "description": "连接 Unity 编辑器插件提供的本机端点。",
+      "config": { "type": "remote", "enabled": false, "url": "{env:UNITY_MCP_URL}" }
+    },
+    "edge-devtools": {
+      "tier": "local",
+      "description": "连接 Edge 开发者工具，需指定本机启动器和入口。",
+      "config": { "type": "local", "enabled": false, "command": ["{env:EDGE_MCP_RUNTIME}", "{env:EDGE_MCP_ENTRY}", "--no-usage-statistics"] }
+    },
+    "ita-matrix": {
+      "tier": "local",
+      "description": "通过本机 Node.js 服务查询 ITA Matrix 航班。",
+      "config": { "type": "local", "enabled": false, "command": ["node", "{env:ITA_MATRIX_MCP_ENTRY}"] }
+    },
+    "cua-driver": {
+      "tier": "local",
+      "description": "操作本机图形界面，需要已授权的宿主和驱动套接字。",
+      "config": { "type": "local", "enabled": false, "command": ["cua-driver", "mcp", "--embedded", "--socket", "{env:CUA_DRIVER_SOCKET}", "--host-bundle-id", "{env:CUA_HOST_BUNDLE_ID}"] }
+    }
+  }
+}

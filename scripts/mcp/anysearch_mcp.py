@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["mcp>=1.10,<2", "httpx[socks]>=0.27"]
+# requires-python = ">=3.11"
+# dependencies = ["mcp==2.4.1", "httpx[socks]>=0.27"]
 # ///
 """AnySearch REST API -> MCP stdio server with slim tool descriptions.
 
@@ -23,17 +23,17 @@ import os
 import sys
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 API_BASE = os.environ.get("ANYSEARCH_API_BASE_URL", "https://api.anysearch.com").rstrip("/")
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 CLIENT_HEADER = "antigravity-mcp/1.0"
 
 VALID_DOMAINS = [
-    "general", "resource", "social_media", "finance", "academic", "legal",
-    "health", "business", "security", "ip", "code", "energy",
-    "environment", "agriculture", "travel", "film", "gaming",
+    "academic", "agriculture", "business", "code", "cybersecurity",
+    "energy", "environment", "film", "finance", "gaming", "general",
+    "health", "ip", "legal", "resource", "social_media", "travel",
 ]
 
 
@@ -57,7 +57,7 @@ def _load_env() -> None:
 _load_env()
 API_KEY = os.environ.get("ANYSEARCH_API_KEY", "")
 
-mcp = FastMCP("anysearch")
+mcp = MCPServer("anysearch")
 
 
 def _headers() -> dict:
@@ -68,15 +68,20 @@ def _headers() -> dict:
 
 
 async def _rest(method: str, path: str, *, payload=None, params=None) -> dict:
-    async with httpx.AsyncClient(timeout=60) as client:
-        resp = await client.request(method, f"{API_BASE}{path}", json=payload, params=params, headers=_headers())
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            resp = await client.request(method, f"{API_BASE}{path}", json=payload, params=params, headers=_headers())
+    except Exception as exc:
+        return {"_error": f"request failed: {type(exc).__name__}: {exc}"}
     try:
         body = resp.json()
     except ValueError:
         return {"_error": f"HTTP {resp.status_code}: {resp.text[:300]}"}
-    if resp.status_code >= 400 or (isinstance(body, dict) and body.get("code", 0) != 0):
-        msg = body.get("message") or f"HTTP {resp.status_code}" if isinstance(body, dict) else f"HTTP {resp.status_code}"
-        rid = body.get("request_id", "") if isinstance(body, dict) else ""
+    if not isinstance(body, dict):
+        return {"_error": f"HTTP {resp.status_code}: unexpected non-object response"}
+    if resp.status_code >= 400 or body.get("code", 0) != 0:
+        msg = body.get("message") or f"HTTP {resp.status_code}"
+        rid = body.get("request_id", "")
         return {"_error": f"{msg}" + (f" (request_id: {rid})" if rid else "")}
     return body
 
@@ -94,6 +99,8 @@ def _format_search(envelope: dict) -> str:
         lines.append(f"### {i}. {r.get('title') or '(Untitled)'}")
         if r.get("url"):
             lines.append(f"- **URL**: {r['url']}")
+        if r.get("published_at"):
+            lines.append(f"- **Published**: {r['published_at']}")
         desc = r.get("content") or r.get("snippet")
         if desc:
             lines.append(f"- {desc}")
@@ -101,7 +108,13 @@ def _format_search(envelope: dict) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def _search_payload(query: str, tag=None, params=None, zone=None, language=None, max_results=None) -> dict:
+def _format_error(format) -> str | None:
+    if format is not None and format not in ("json", "markdown"):
+        return 'format must be "json" or "markdown"'
+    return None
+
+
+def _search_payload(query: str, tag=None, params=None, zone=None, language=None, max_results=None, format=None) -> dict:
     payload: dict = {"query": query}
     if tag:
         payload["tag"] = tag
@@ -113,6 +126,8 @@ def _search_payload(query: str, tag=None, params=None, zone=None, language=None,
         payload["language"] = language
     if max_results is not None:
         payload["max_results"] = max(1, min(int(max_results), 10))
+    if format:
+        payload["format"] = format
     return payload
 
 
@@ -124,6 +139,7 @@ async def anysearch_search(
     zone: str | None = None,
     language: str | None = None,
     max_results: int | None = None,
+    format: str | None = None,
 ) -> str:
     """Web search via AnySearch.
 
@@ -135,18 +151,21 @@ async def anysearch_search(
 
     tag: "<domain>.<sub_domain>" from get_sub_domains.
     params: dict of that sub_domain's specific params.
-    zone: region code, e.g. "zh-CN". language: e.g. "zh", "en".
-    max_results: 1-10.
+    zone: region code, "cn" or "intl". language: preferred language, e.g. "zh-CN", "en".
+    max_results: 1-10. format: optional "json" or "markdown" for result content.
     """
-    return _format_search(await _rest("POST", "/v1/search", payload=_search_payload(query, tag, params, zone, language, max_results)))
+    error = _format_error(format)
+    if error:
+        return f"AnySearch input error: {error}"
+    return _format_search(await _rest("POST", "/v1/search", payload=_search_payload(query, tag, params, zone, language, max_results, format)))
 
 
 @mcp.tool()
 async def anysearch_get_sub_domains(domains: list[str]) -> str:
     """List a domain's sub_domains, their descriptions and required params.
-    domains: 1-5 items from: general, resource, social_media, finance,
-    academic, legal, health, business, security, ip, code, energy,
-    environment, agriculture, travel, film, gaming."""
+    domains: 1-5 items from: academic, agriculture, business, code,
+    cybersecurity, energy, environment, film, finance, gaming, general,
+    health, ip, legal, resource, social_media, travel."""
     domains = [d for d in domains if isinstance(d, str)][:5]
     if not domains:
         return "Provide 1-5 domain names."
@@ -175,23 +194,30 @@ async def anysearch_get_sub_domains(domains: list[str]) -> str:
 @mcp.tool()
 async def anysearch_batch_search(queries: list[dict]) -> str:
     """Run 1-5 searches in parallel. Each item takes the same fields as
-    anysearch_search (query required; tag/params/zone/language/max_results
-    optional). Use for DIFFERENT topics, or to query the SAME topic across
-    several domains (repeat the question per-domain with its tag) — do not
-    split one topic into fragments."""
-    queries = [q for q in (queries or []) if isinstance(q, dict) and str(q.get("query", "")).strip()][:5]
+    anysearch_search (query required; tag/params/zone/language/max_results/
+    format optional). Use for DIFFERENT topics, or to query the SAME topic
+    across several domains (repeat the question per-domain with its tag) — do
+    not split one topic into fragments."""
+    queries = [q for q in (queries or [])
+               if isinstance(q, dict) and isinstance(q.get("query"), str) and q["query"].strip()][:5]
     if not queries:
         return "queries must contain 1-5 objects, each with a non-empty 'query'."
-    responses = await asyncio.gather(*(
-        _rest("POST", "/v1/search", payload=_search_payload(
+
+    async def _run_query(q: dict) -> dict:
+        error = _format_error(q.get("format"))
+        if error:
+            return {"_error": error}
+        return await _rest("POST", "/v1/search", payload=_search_payload(
             q["query"], q.get("tag") or q.get("sub_domain"), q.get("params") or q.get("sub_domain_params"),
-            q.get("zone"), q.get("language"), q.get("max_results")))
-        for q in queries
-    ))
-    return "\n\n".join(
-        f"===== Query {i + 1}: {q['query']} =====\n{_format_search(env)}"
-        for i, (q, env) in enumerate(zip(queries, responses))
-    )
+            q.get("zone"), q.get("language"), q.get("max_results"), q.get("format")))
+
+    responses = await asyncio.gather(*(_run_query(q) for q in queries), return_exceptions=True)
+    formatted = []
+    for i, (q, env) in enumerate(zip(queries, responses)):
+        if isinstance(env, BaseException):
+            env = {"_error": f"request failed: {type(env).__name__}: {env}"}
+        formatted.append(f"===== Query {i + 1}: {q['query']} =====\n{_format_search(env)}")
+    return "\n\n".join(formatted)
 
 
 @mcp.tool()
