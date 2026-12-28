@@ -573,19 +573,9 @@ function disableComponent(name) {
   }
 }
 
-function syncSkills(targetSource) {
+function syncSkills(args) {
   const { spawn } = require('child_process');
-  const scriptPath = path.join(repoRoot, 'scripts', 'sync_skills.sh');
-  const args = targetSource ? [targetSource] : [];
-
-  try {
-    fs.chmodSync(scriptPath, '755');
-  } catch (err) {
-    // ignore
-  }
-
-  console.log(format('bold', `正在调用同步脚本: scripts/sync_skills.sh ${args.join(' ')}\n`));
-  const child = spawn('/bin/bash', [scriptPath, ...args], {
+  const child = spawn('uv', ['run', '--no-project', 'python', '-B', 'scripts/maintain.py', 'sync', ...args], {
     cwd: repoRoot,
     stdio: 'inherit'
   });
@@ -598,9 +588,9 @@ function syncSkills(targetSource) {
   child.on('exit', (code) => {
     if (code !== 0) {
       console.error(format('red', `\n同步脚本执行失败 (退出码: ${code})`));
-      process.exit(code);
+      process.exit(code ?? 1);
     } else {
-      console.log(format('green', `\n同步成功！`));
+      console.log(format('green', args.includes('--apply') ? '同步完成' : '预览完成，未写入技能'));
       process.exit(0);
     }
   });
@@ -621,7 +611,7 @@ ${format('bold', '命令列表:')}
   ${format('cyan', 'status')}                   检查当前本地环境的组件激活状态
   ${format('cyan', 'enable [name]')}             启用指定组件 (不指定组件名时默认启用全部。可选过滤参数: --skills, --agents, --commands)
   ${format('cyan', 'disable [name]')}            禁用指定组件 (不指定组件名时默认禁用全部。可选过滤参数: --skills, --agents, --commands)
-  ${format('cyan', 'sync [source]')}             同步配置了上游源的技能 (可选指定特定源)
+  ${format('cyan', 'sync [source] [--apply]')}   预览上游差异；指定 --apply 才写入
   ${format('cyan', 'help')}                     显示此帮助信息
 
 ${format('bold', '通用参数选项 (Options):')}
@@ -654,7 +644,7 @@ switch (cmd) {
     disableComponent(arg || '--all');
     break;
   case 'sync':
-    syncSkills(arg);
+    syncSkills(parsed.positionals.slice(1));
     break;
   case 'help':
   case '-h':

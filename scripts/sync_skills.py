@@ -1,9 +1,12 @@
 """Sync the configured skill payloads without deleting existing files."""
 
+import argparse
+import filecmp
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -73,11 +76,11 @@ def checkout(source, root):
         git("-C", root, "checkout", "--quiet", "HEAD")
 
 
-def copy_payload(source, root):
+def copy_payload(source, root, stage):
     commands = []
     for rule in source["copy_rules"]:
         src = root / rule.get("source", ".")
-        dest = Path(rule["dest"])
+        dest = stage / rule["dest"]
         paths = [src / item for item in rule.get("include", [])] or [src]
         for path in paths:
             if not path.exists() or path.is_symlink() or not path.resolve().is_relative_to(root):
@@ -86,7 +89,7 @@ def copy_payload(source, root):
         inputs = [str(p) for p in paths]
         if not rule.get("include") and src.is_dir():
             inputs[0] += "/"
-        commands.append((dest, ["rsync", "-ac", *excludes, "--", *inputs, str(dest) + "/"]))
+        commands.append((dest, ["rsync", "-rpc", *excludes, "--", *inputs, str(dest) + "/"]))
 
     # A missing licence or include must fail before any rule writes to the project.
     for dest, command in commands:
@@ -94,7 +97,35 @@ def copy_payload(source, root):
         subprocess.run(command, check=True)
 
 
-def main(target):
+def compare_payload(stage, preview):
+    fix_frontmatter(stage / 'skills')
+    changes = []
+    for path in sorted(stage.rglob('*')):
+        dest = path.relative_to(stage)
+        if path.is_symlink() or any(p.is_symlink() for p in (dest, *dest.parents)):
+            raise ValueError(f'unsafe link: {dest}')
+        if path.is_dir():
+            continue
+        if dest.is_file() and filecmp.cmp(path, dest, shallow=False) and not (
+                (path.stat().st_mode ^ dest.stat().st_mode) & 0o111):
+            continue
+        changes.append(dest)
+        print('M' if dest.exists() else 'A', dest)
+    if preview or not changes:
+        return
+    status = subprocess.check_output([
+        'git', 'status', '--porcelain', '-z', '--no-renames', '--ignored',
+        '--untracked-files=all', '--', 'skills', 'archived/skills'])
+    dirty = {os.fsdecode(row[3:]) for row in status.split(b'\0') if row}
+    for dest in changes:
+        if str(dest) in dirty or (dest.exists() and not dest.is_file()):
+            raise ValueError(f'local changes: {dest}')
+    for dest in changes:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(stage / dest, dest)
+
+
+def main(target, preview=False):
     checked, skipped, warnings, errors = [], [], [], []
     try:
         sources = load_sources(target)
@@ -114,21 +145,20 @@ def main(target):
                     continue
                 except subprocess.CalledProcessError as exc:
                     message = exc.stderr.strip()
-                    print(message, file=sys.stderr)
                     if TRANSIENT.search(message):
                         warnings.append(f"{name}: temporary network failure")
                     else:
                         errors.append(f"{name}: checkout failed; check repository, branch and access")
                     continue
                 try:
-                    copy_payload(source, root)
+                    stage = root.parent / 'payload'
+                    copy_payload(source, root, stage)
+                    compare_payload(stage, preview)
                 except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                     errors.append(f"{name}: {exc}")
                     continue
                 checked.append(name)
-        if checked:
-            fix_frontmatter("skills")
-        elif warnings:
+        if not checked and warnings:
             errors.append("No enabled source could be checked")
     except (OSError, KeyError, TypeError, ValueError) as exc:
         errors.append(f"Configuration or sync error: {exc}")
@@ -142,10 +172,14 @@ def main(target):
     if os.getenv("GITHUB_ACTIONS") == "true":
         for message in warnings:
             print(f"::warning::{message}")
-    if os.getenv("SYNC_SUMMARY_FILE"):
+    if not preview and os.getenv("SYNC_SUMMARY_FILE"):
         Path(os.environ["SYNC_SUMMARY_FILE"]).write_text(summary, encoding="utf-8")
     return 1 if errors else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else None))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('target', nargs='?')
+    parser.add_argument('--preview', action='store_true')
+    args = parser.parse_args()
+    sys.exit(main(args.target, args.preview))

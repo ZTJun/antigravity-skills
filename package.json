@@ -10,7 +10,13 @@
     "ahub": "./scripts/hub.js"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 0"
+    "test": "node --check scripts/hub.js && uv run --no-project python -B scripts/test_update_skills_index.py && bash scripts/test_skill_sync_pr.sh && uv run --no-project python -B -m unittest discover -s scripts/mcp/tests -p 'test_*.py' -v",
+    "doctor": "uv run --no-project python -B scripts/maintain.py doctor",
+    "validate": "uv run --no-project python -B scripts/maintain.py validate",
+    "diff": "uv run --no-project python -B scripts/maintain.py diff",
+    "outdated": "uv run --no-project python -B scripts/maintain.py outdated",
+    "sync": "uv run --no-project python -B scripts/maintain.py sync",
+    "mcp:check": "uv run --no-project python -B scripts/maintain.py mcp:check"
   },
   "keywords": [
     "agent",
