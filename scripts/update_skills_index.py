@@ -14,21 +14,42 @@ def extract_description(skill_path):
     
     try:
         with open(skill_md_path, "r", encoding="utf-8") as f:
-            content = f.read(1000) # Read first 1000 chars
+            content = f.read()
+
+            # Restrict parsing to YAML frontmatter when present
+            frontmatter = content
+            if content.startswith("---"):
+                fm_match = re.match(
+                    r'^---[ \t]*\r?\n(.*?)^---[ \t]*$',
+                    content,
+                    re.MULTILINE | re.DOTALL,
+                )
+                if fm_match:
+                    frontmatter = fm_match.group(1)
 
             # Try to find description in YAML frontmatter
-            match = re.search(r'^description:\s*(.+)$', content, re.MULTILINE)
+            match = re.search(r'^([ \t]*)description:[ \t]*(.*?)[ \t]*$', frontmatter, re.MULTILINE)
             if match:
-                desc = match.group(1).strip()
+                indent = len(match.group(1))
+                desc = match.group(2).strip()
+                following_lines = frontmatter[match.end():].splitlines()[1:]
                 # Block scalar (| or >): read following indented lines
                 if re.fullmatch(r'[|>][+-]?', desc):
                     block = []
-                    for line in content[match.end():].splitlines()[1:]:
-                        if line.strip() and not line[0].isspace():
+                    for line in following_lines:
+                        if line.strip() and len(line) - len(line.lstrip()) <= indent:
                             break
                         if line.strip():
                             block.append(line.strip())
                     return re.sub(r'\s+', ' ', ' '.join(block)).strip()
+                # Plain scalar: join continuation lines indented deeper than the key
+                parts = [desc] if desc else []
+                for line in following_lines:
+                    if line.strip():
+                        if len(line) - len(line.lstrip()) <= indent:
+                            break
+                        parts.append(line.strip())
+                desc = ' '.join(parts)
                 # Remove quotes if present
                 if (desc.startswith('"') and desc.endswith('"')) or (desc.startswith("'") and desc.endswith("'")):
                     desc = desc[1:-1].strip()
@@ -38,9 +59,8 @@ def extract_description(skill_path):
         
     return ""
 
-def update_index():
+def build_index():
     skills_dir = "skills"
-    index_path = "skills_index.json"
     
     skills = []
     
@@ -67,6 +87,12 @@ def update_index():
     
     if not skills:
         raise ValueError("Refusing to publish an empty skill index")
+    return skills
+
+
+def update_index():
+    skills = build_index()
+    index_path = "skills_index.json"
     with open(index_path, "w", encoding="utf-8") as f:
         json.dump(skills, f, indent=2, ensure_ascii=False)
     print(f"Successfully updated {index_path} with {len(skills)} skills.")
