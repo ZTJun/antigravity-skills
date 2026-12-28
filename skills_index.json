@@ -204,6 +204,12 @@
     "description": "Use this skill to query your Google NotebookLM notebooks directly from Claude Code for source-grounded, citation-backed answers from Gemini. Browser automation, library management, persistent auth. Drastically reduced hallucinations through document-only responses."
   },
   {
+    "id": "office-workflow",
+    "path": "skills/office-workflow",
+    "name": "office-workflow",
+    "description": "制作、审查或修复 Word 学术作业、课程报告、论文和 DOCX 时使用。先固化学校或教师要求，按 DOTX 模板填充，执行 OOXML、文字和 Word 原生视觉检查，私密字段最后本地写入。也用于协调 Slides、Excel、TeX 的交付要求；当前 CLI 仅支持 DOCX/DOTX。"
+  },
+  {
     "id": "pdfkit-py",
     "path": "skills/pdfkit-py",
     "name": "pdfkit-py",
