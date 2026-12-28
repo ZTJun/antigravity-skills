@@ -520,6 +520,12 @@ public partial class PowerPointHandler
         return true;
     }
 
+    /// <summary>
+    /// Relationships removed when the file was opened because their target part
+    /// is missing: owning part, rId, missing target (part names without '/').
+    /// </summary>
+    internal IReadOnlyList<(string Part, string RelId, string Target)> StrippedDanglingRels { get; set; } = [];
+
     public List<DocumentIssue> ViewAsIssues(string? issueType = null, int? limit = null)
     {
         var issues = new List<DocumentIssue>();
@@ -627,6 +633,16 @@ public partial class PowerPointHandler
                 }
             }
             catch { /* probe is best-effort; never break view issues */ }
+
+            // Opening the file already stripped relationships whose target is
+            // missing (DocumentHandlerFactory's dangling-rel repair), so they are
+            // no longer in the rels read above; the factory hands them over.
+            foreach (var (part, id, target) in StrippedDanglingRels)
+            {
+                if (!string.Equals(part, slidePart.Uri.OriginalString.TrimStart('/'), StringComparison.OrdinalIgnoreCase)) continue;
+                declaredRelIds.Add(id);
+                brokenRelIds[id] = target;
+            }
 
             // Resident-mode parity: when a chart/picture/etc. is added via the
             // long-lived resident, the new IdPartPair lives in the SDK's
@@ -1033,7 +1049,10 @@ public partial class PowerPointHandler
                     picN++;
                     if (!TryBox(pic.ShapeProperties?.Transform2D, out var bx, out var by, out var bw, out var bh) || bw <= 0 || bh <= 0) continue;
                     if ((double)bw * bh >= 0.9 * (double)slideW * slideH) continue;
-                    var embed = pic.BlipFill?.Blip?.Embed?.Value;
+                    // An SVG picture's Embed is only its raster fallback (a 1x1
+                    // PNG when we wrote it); measure the vector original.
+                    var embed = (pic.BlipFill?.Blip is { } picBlip ? SvgImageHelper.GetSvgRelId(picBlip) : null)
+                        ?? pic.BlipFill?.Blip?.Embed?.Value;
                     if (embed == null) continue;
                     (int Width, int Height)? dims = null;
                     try
@@ -1043,11 +1062,20 @@ public partial class PowerPointHandler
                             // The package stream may not seek; the header
                             // reader needs a seekable stream and only the
                             // first bytes (PNG/BMP/GIF headers, JPEG SOF scan).
+                            // TIFF may keep its directory at the end and SVG
+                            // must parse as a whole, so those are read in full.
                             using var st = imgPart.GetStream(FileMode.Open, FileAccess.Read);
                             using var head = new MemoryStream();
-                            var buf = new byte[64 * 1024];
-                            int n = st.Read(buf, 0, buf.Length);
-                            head.Write(buf, 0, n); head.Position = 0;
+                            if (imgPart.ContentType.Contains("tif", StringComparison.OrdinalIgnoreCase)
+                                || imgPart.ContentType.Contains("svg", StringComparison.OrdinalIgnoreCase))
+                                st.CopyTo(head);
+                            else
+                            {
+                                var buf = new byte[64 * 1024];
+                                int n = st.ReadAtLeast(buf, buf.Length, throwOnEndOfStream: false);
+                                head.Write(buf, 0, n);
+                            }
+                            head.Position = 0;
                             dims = ImageSource.TryGetDimensions(head);
                         }
                     }

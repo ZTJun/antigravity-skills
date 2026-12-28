@@ -87,13 +87,13 @@
     "id": "context-compression",
     "path": "skills/context-compression",
     "name": "context-compression",
-    "description": "This skill should be used when long-running agent sessions need context compression, structured summarization, compaction, token-per-task optimization, or durable handoff summaries that preserve decisions, files, risks, and next actions."
+    "description": "Compress a conversation into a shorter working summary. Preserve decisions, corrections, file changes and open risks across repeated compactions."
   },
   {
     "id": "context-optimization",
     "path": "skills/context-optimization",
     "name": "context-optimization",
-    "description": "This skill should be used for improving context efficiency: context budgeting, observation masking, prefix or KV-cache strategy, partitioning, token-cost reduction, retrieval scoping, and extending effective context capacity without lowering answer quality."
+    "description": "Reduce token cost, latency or peak context size in an agent trace. Compare masking tool outputs, narrowing retrieval, reusing cached prefixes and partitioning work across subagents."
   },
   {
     "id": "defuddle",
@@ -123,7 +123,7 @@
     "id": "filesystem-context",
     "path": "skills/filesystem-context",
     "name": "filesystem-context",
-    "description": "This skill should be used when agent work needs file-backed context: durable scratchpads, tool-output offloading, just-in-time discovery, cross-agent handoff files, filesystem memory, or cleanup policies for context stored outside the prompt."
+    "description": "Load context from files on demand. Move bulky prompt material, tool outputs and terminal logs into searchable files. Design scratchpads and handoffs with bounded reads and safe cleanup."
   },
   {
     "id": "finishing-a-development-branch",
@@ -189,7 +189,7 @@
     "id": "memory-systems",
     "path": "skills/memory-systems",
     "name": "memory-systems",
-    "description": "This skill should be used for persistent semantic memory in agent systems: cross-session knowledge retention, entity tracking, temporal validity, graph or vector retrieval, memory consolidation, and memory benchmark selection. Route file-backed scratchpads to filesystem-context, handoff summaries to context-compression, and token-efficiency tactics to context-optimization."
+    "description": "Design and test cross-session memory for changing preferences, entities and relationships. Choose a retrieval method, handle late corrections and verify what survives deletion."
   },
   {
     "id": "minimax-docx",
