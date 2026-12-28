@@ -1,68 +1,51 @@
-# 符号链接维护文档
+# 把一个技能接入客户端
 
-> 本仓库 `skills/` 是技能的**单一数据源**。各 AI 编码客户端不复制技能文件，而是通过**符号链接**接入——改一处，处处生效。
-> 本文档记录 `skills/` 当前链接到了哪些位置、各自的同步方式与注意事项。
-> 路径统一用 `~` 表示用户主目录；`<repo>` 表示本仓库根目录。
+只想保留当前版本，可以把 [skills/](../skills/) 下选中的整个目录复制到客户端的技能目录。先检查同名项，避免合并或覆盖。复制后更新仓库不会改变副本。要让本地仓库的修改直接生效，可使用以下符号链接方式。
 
-## 链接目标一览
+## 选择目标目录
 
-| 目标目录 | 客户端 | 数量 | 同步方式 | 说明 |
-|---|---|---|---|---|
-| `~/.claude/skills` | Claude Code（Devin/Windsurf 亦兼容读取） | 56 | 手动 / `oah enable -g -t claude` | 未链 `anysearch-skill`（见下文）；`claude-api` 为独立实体目录，不在本仓库 |
-| `~/.agents/skills` | 通用目录（配套 AGENTS.md 约定） | 63 | 手动脚本（见下） | 全量链接 |
-| `~/.config/opencode/skills` | opencode 全局 | 57 | 手动脚本 / `oah enable -g -t opencode` | oah target 约定即 `~/.config/opencode` |
-| `~/.zcode/skills` | zcode | 56 | `zsh ~/.zcode/skills-sync.sh` | 有 SKIP 列表（见下） |
-| `~/.gemini/config/plugins/customs/skills` | Gemini 自定义插件 | 22 | 手动 | **旧快照，未全量同步**，需要时可按通用脚本补齐 |
+下表是 [hub.js](../scripts/hub.js) 的**写入位置**。客户端能否发现技能取决于版本、信任设置和实际扫描路径。项目路径相对于运行命令的目录，`-g` 切换为用户级。
 
-数量仅统计指向本仓库活跃技能的有效链接，不含独立安装项和失效链接。
+| `-t` 参数 | 项目技能目录 | 用户技能目录 |
+| --- | --- | --- |
+| `claude`（默认） | `.claude/skills` | `~/.claude/skills` |
+| `opencode` | `.opencode/skills` | `~/.config/opencode/skills` |
+| `antigravity` | `.agents/skills` | `~/.gemini/antigravity/skills` |
+| `gemini` | `.gemini/skills` | `~/.gemini/skills` |
+| `codex` | `.codex/skills` | `~/.codex/skills` |
+| `cursor` | `.cursor/skills` | `~/.cursor/skills` |
+| `trae` | `.trae/skills` | `~/.trae/skills` |
+| `kiro` | `.kiro/skills` | `~/.kiro/skills` |
 
-归档前先核实链接目标是本仓库的 `skills/<name>`，再按客户端分别回收链接，避免同名链接互相覆盖。不要移动其他来源的同名技能，也不要把链接改指向 `archived/skills/`。
+**Codex**：按[官方技能文档](https://developers.openai.com/codex/skills/)使用 `.agents/skills` 时，传 `--path .agents`，用户级用 `--path "$HOME/.agents"`。脚本会自动追加 `skills/`。若设置了 `OPEN_AGENT_SKILLS_DIR`，它直接指定最终技能目录，优先于 `--path` 和 `-t`。
 
-## 各目标的同步方法
+**Droid**：按 [Factory 官方说明](https://docs.factory.com/cli/configuration/skills.md)，项目级使用 `.factory/skills`，用户级使用 `~/.factory/skills`。脚本没有 `-t droid`，分别传 `--path .factory` 或 `--path "$HOME/.factory"`。Droid 也会读取 `.agents/skills`，已有共享技能无需重复链接。用 `/skills` 核对生效版本。
 
-### 通用脚本（~/.agents、opencode，或任意目录）
+## 检查、启用和停用
 
-```bash
-REPO=<repo>/skills
-DEST=~/.agents/skills          # 或 ~/.config/opencode/skills
-mkdir -p "$DEST"
-for d in "$REPO"/*/; do
-  name=$(basename "$d")
-  ln -sfn "${d%/}" "$DEST/$name"
-done
-```
-
-### zcode
+在目标项目根目录运行。将第一行路径改为本地副本位置。若已在技能库根目录执行过 `npm link`，可以用 `oah` 代替 `node "$hub"`。
 
 ```bash
-zsh ~/.zcode/skills-sync.sh
+hub="$HOME/antigravity-skills/scripts/hub.js"
+node "$hub" list
+node "$hub" status --path .agents
+node "$hub" status -g -t opencode
 ```
 
-- SKIP 列表：`docx pdf pptx xlsx skill-creator`——与 ZCode 官方插件同名，链接会覆盖插件版，刻意跳过回落到插件版。
-- 新增技能后重跑脚本即可；**该脚本只增不删**，删除技能需手动清死链（见下）。
-
-### ~/.claude/skills
-
-- `anysearch-skill` **刻意不链接**：已改走 AnySearch 官方 MCP（Devin 用户级配置于 `~/.config/devin/mcp_config.json`，端点 `https://api.anysearch.com/mcp`，含 API key header）。其他客户端没有配 MCP，如需保留 skill 可自行补链。
-- `claude-api` 是独立实体目录（非链接），独立于本仓库维护。
-
-## 死链清理
-
-`scripts/sync_skills.sh` 用 `rsync -a` **不带 `--delete`**——上游删除的技能不会自动消失，留下死链需要手动清：
+找到目标目录名并检查状态。遇到冲突先停下：脚本会保留实体文件或目录，但可能替换指向别处的同名链接。确认后只选一个目标：
 
 ```bash
-# 列出死链
-for d in ~/.claude/skills ~/.agents/skills ~/.config/opencode/skills ~/.zcode/skills ~/.gemini/config/plugins/customs/skills; do
-  find "$d" -maxdepth 1 -type l ! -exec test -e {} \; -print 2>/dev/null
-done
-
-# 移入回收目录（不要直接 rm）
-mv <死链路径> ~/.trash/
+# Codex 项目示例
+node "$hub" enable systematic-debugging --path .agents
+node "$hub" status --path .agents
 ```
 
-## 维护备忘
+```bash
+# OpenCode 用户级示例
+node "$hub" enable systematic-debugging -g -t opencode
+node "$hub" status -g -t opencode
+```
 
-- 上游删除过的技能（本仓库已移除）：`baoyu-imagine`（被 `baoyu-image-gen` 取代）、`archived/skills/baoyu-image-cards`。2026-10-21 清理的一批历史孤儿文件在 `~/.trash/orphans-2026-10-21/` 有留底。
-- `archived/skills/` 下的技能**不链接**到任何客户端。
-- `~/.gemini/config/plugins/customs/skills` 是旧快照；其中曾出现的 `anysearch-skill-main`、`bdi-mental-states` 死链已于 2026-10-21 清理。
-- 仓库内 `.claude-plugin/`、`.codex-plugin/`、`.gemini/`、`agents/`、`commands/` 是分发用清单/插件定义，不是运行态链接，不在本文档范围。
+`status` 仅检查链接。新开会话，按 [SKILL.md 声明名](Skill_Sources_and_IDs.md)检查客户端技能列表。若缺失，检查项目根目录、链接目标、客户端对符号链接的支持和同名插件。若不支持链接，可换用完整目录副本。
+
+停用时在原目录把 `enable` 换成 `disable`，保留名称和目标参数。请在移动仓库或归档技能**之前**停用。源文件已移走时，先手动核对残留链接指向，避免误动其他来源的同名项。不要提交指向个人目录的绝对链接。

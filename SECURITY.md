@@ -1,40 +1,5 @@
-# Security Policy
+# 安全说明
 
-## Supported Versions
+发现安全问题时，请勿在公开议题或拉取请求中披露细节。如[本仓库](https://github.com/ZTJun/antigravity-skills)的安全页面提供私密报告入口，请使用该入口；否则请通过维护者公布的私密渠道联系。附上受影响的版本或提交、复现步骤和可能影响，去掉真实密钥及个人数据。
 
-We currently support security updates for the following versions:
-
-| Version | Supported          | Notes        |
-| ------- | ------------------ | ------------ |
-| 2.x     | :white_check_mark: | Current Main Version |
-| 1.x     | :x:                | End of Life  |
-
-## Reporting a Vulnerability
-
-If you discover a security vulnerability in this project, please **DO NOT** report it via public Issues. Please follow these steps:
-
-1.  **Private Reporting**: Please send an email to the project maintainer (if applicable) or use GitHub's [Security Advisories](https://github.com/guanyang/antigravity-skills/security/advisories/new) feature (if enabled).
-2.  **Details**: Please include as many details as possible in your report, such as reproduction steps, affected versions, and potential impact.
-3.  **Response Time**: We will make every effort to acknowledge your report within 48 hours and provide a fix as soon as possible.
-
-## Agentic Skills Security Best Practices
-
-This project contains various AI Agent skills and workflows. Since these skills empower AI to execute code, manipulate files, and make network requests, please adhere to the following safety guidelines:
-
-### 1. Code Audit
-Before using any skill involving `run_command` (command execution) or `write_to_file` (file writing), be sure to review its `SKILL.md` definition and relevant scripts. Understand what operations the AI is about to perform on your system.
-
-### 2. Sandbox Environment
-It is recommended to run Agents in an isolated environment (such as a Docker container, virtual machine, or a dedicated development environment) to prevent accidental system modifications or data loss.
-
-### 3. Sensitive Information Protection
-*   **Do Not** hardcode API keys, passwords, or private keys directly into prompts or skill files.
-*   Use environment variables or dedicated secret management tools to handle sensitive credentials.
-*   When using `search_web` or other network tools, be careful not to leak sensitive data from your context.
-
-### 4. Principle of Least Privilege
-Try to run Agents as a non-root/admin user to limit their access permissions to critical system directories.
-
-## Disclaimer
-
-The skills and tools provided in this project are primarily for assisting development. Users must assume the risks associated with running AI-generated code or executing automated scripts.
+启用技能或服务前，阅读 `SKILL.md`、相关脚本及联网目标。对不熟悉的代码，先在隔离环境中用测试数据验证，只授予必要权限。不要把密码、密钥或私人资料写入提示词、共享配置或提交记录。执行助手生成的命令前，检查可能修改的文件和发送给外部服务的数据。

@@ -1,41 +1,11 @@
-# 🤖 Expert Agent Definitions & Collaboration Guidelines (Agent Guidelines)
+# 选择助手角色
 
-This guide describes the system prompts, tool declarations, handoff contracts, and collaboration workflows for the expert agents stored in [agents/](../agents/).
+[角色目录](../agents/)提供可单独阅读的提示词。先按任务选择角色，再核对文件里的工具权限、所需输入和输出格式。
 
----
+- [架构设计](../agents/agent-architect.md)：把需求分解为设计决策、接口和实施任务。
+- [代码审查](../agents/agent-reviewer.md)：根据变更和验收要求，按严重程度列出问题。
+- [重构](../agents/agent-refactorer.md)：根据审查意见简化实现，保留现有行为。
+- [调试](../agents/agent-debugger.md)：从错误日志和复现条件定位根因，验证修复。
+- [测试](../agents/agent-tester.md)：根据接口和边界条件补充测试，报告结果。
 
-## 📂 Naming & Directory Structure
-
-All agent source files are located in the [agents/](../agents/) folder and use the standardized prefix naming convention:
-
-*   **[agent-architect.md](../agents/agent-architect.md) (Orchestrator)**
-    *   **Role**: Principal Software Architect & Technical Lead.
-    *   **Core Responsibility**: Deconstruct complex business requirements, generate Architectural Decision Records (ADRs) and Work Breakdown Structures (WBS) for worker agents.
-*   **[agent-reviewer.md](../agents/agent-reviewer.md) (Evaluator)**
-    *   **Role**: Code Reviewer & Security Auditor.
-    *   **Core Responsibility**: Review code modifications, flag issues by severity (🛑`Critical`, ⚠️`Warning`, 💡`Suggestion`), and enforce quality gates.
-*   **[agent-refactorer.md](../agents/agent-refactorer.md) (Optimizer)**
-    *   **Role**: Clean Code & Refactoring Specialist.
-    *   **Core Responsibility**: Reduce cognitive complexity, optimize runtime/memory efficiency, and resolve issues flagged by Evaluator loops.
-*   **[agent-debugger.md](../agents/agent-debugger.md) (Optimizer)**
-    *   **Role**: Debugging & Diagnostics Expert.
-    *   **Core Responsibility**: Diagnose stack traces, create reproduction scripts, and apply surgical bug fixes.
-*   **[agent-tester.md](../agents/agent-tester.md) (Evaluator)**
-    *   **Role**: Test Automation Engineer.
-    *   **Core Responsibility**: Write robust unit, integration, and E2E test suites with high edge-case coverage.
-
----
-
-## ⚙️ Anthropic Workflow Coordination Mechanism
-
-All agent prompt templates are engineered to support automated collaboration using three core patterns:
-
-### 1. Handoff Contracts
-Each agent prompt explicitly defines its **Expected Input** and **Structured Output**. This ensures that multiple agents can be chained in sequence (Prompt Chaining or Orchestrator-Workers) using reliable data contracts.
-
-### 2. Evaluator-Optimizer Loop
-*   **Reviewer / Tester (Evaluators)** specify strict **Exit Conditions** (e.g., all Critical/Warning issues must reach 0, or test pass rate must be 100%).
-*   **Refactorer / Debugger (Optimizers)** are instructed to consume review reports and incrementally refine the code using diff structures until the exit criteria are met.
-
-### 3. Context Compaction & Budgeting
-At the end of each agent's execution, they output structured XML compaction blocks (such as `<review-compaction>`, `<compaction-summary>`). These blocks summarize design agreements, pending tasks, and next steps. The host system uses these summaries to prune historical context logs, preventing token bloat and attention drift.
+例如，先把失败日志交给调试角色，再把复现条件和改动交给测试角色。客户端是否支持角色文件、自动交接或并行执行，需要单独确认。直接使用单个技能无需启用这些角色。
