@@ -1,7 +1,8 @@
-"""DOCX workflow. JSON goes to stdout; never echo field values or Office errors."""
+"""DOCX workflow and read-only PPTX/XLSX checks. Never echo field values."""
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -12,6 +13,7 @@ import tempfile
 from pathlib import Path
 from zipfile import BadZipFile
 
+import review
 from checks import CACHE, DC_HASH, DLL, HERE, ISO, dotnet, lint, sdk, structure
 from parts import (
     CORE,
@@ -150,10 +152,10 @@ def inventory(doc):
     }
 
 
-def gate(doc):
-    errors = structure(doc)
+def gate(doc, fmt="docx"):
+    errors = structure(doc, fmt)
     if not errors:
-        errors = sdk(doc)
+        errors = sdk(doc, fmt)
     return errors
 
 
@@ -236,6 +238,23 @@ def ready(doc, extra=()):
                 raise ValueError("PRIVATE_METADATA")
 
 
+def check_embedded(doc, report):
+    pending_fields = set()
+    for name, data in doc.items():
+        if not re.fullmatch(r"ppt/embeddings/[^/]+\.xlsx", name):
+            continue
+        book = load(io.BytesIO(data))
+        errors = gate(book, "xlsx")
+        if errors:
+            report["errors"].extend({**issue, "embedded": name} for issue in errors)
+            continue
+        stats = review.workbook(book)
+        for key in ("errors", "warnings"):
+            report[key].extend({**issue, "embedded": name} for issue in stats[key])
+        pending_fields.update(review.placeholders(book))
+    return pending_fields
+
+
 def execute(args):
     mode = args.command
     if mode in ("doctor", "setup"):
@@ -244,6 +263,27 @@ def execute(args):
         doc = blank(read_json(args.input))
     else:
         doc = load(args.input)
+    fmt = args.input.suffix.lower().lstrip(".")
+    if fmt in ("pptx", "xlsx"):
+        if mode != "check":
+            raise ValueError("CHECK_ONLY")
+        errors = gate(doc, fmt)
+        if errors:
+            return {"status": "blocked", "errors": errors}, 1
+        report = review.slides(doc) if fmt == "pptx" else review.workbook(doc)
+        fields = review.placeholders(doc)
+        if fmt == "pptx":
+            fields.update(check_embedded(doc, report))
+        count = len(fields)
+        if args.require_filled and count:
+            report["errors"].append({"rule": "UNRESOLVED"})
+        blocked = bool(report["errors"])
+        return {
+            "status": "blocked" if blocked else "formal_checks_only",
+            "format": fmt,
+            "pending_count": count,
+            **report,
+        }, int(blocked)
     if mode == "inspect":
         return inventory(doc), 0
     if mode == "draft":

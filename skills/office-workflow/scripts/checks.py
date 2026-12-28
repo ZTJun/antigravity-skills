@@ -49,7 +49,7 @@ def dotnet():
     return None
 
 
-def sdk(doc):
+def sdk(doc, fmt="docx"):
     exe = dotnet()
     if (
         not exe
@@ -61,7 +61,11 @@ def sdk(doc):
     ):
         raise ValueError("BUILD_VALIDATOR")
     proc = subprocess.run(
-        [exe, DLL], input=package(doc), capture_output=True, timeout=60, check=False
+        [exe, DLL, fmt],
+        input=package(doc),
+        capture_output=True,
+        timeout=60,
+        check=False,
     )
     if proc.returncode:
         raise ValueError("SDK_OPEN")
@@ -89,13 +93,25 @@ def schema(path):
     return ET.XMLSchema(ET.parse(str(path), parser))
 
 
-def schema_path(n):
+def schema_path(n, fmt="docx", namespace=None):
     if n == CT:
         return OPC / "opc-contentTypes.xsd"
     if n.endswith(".rels"):
         return OPC / "opc-relationships.xsd"
     if n == CORE:
         return OPC / "opc-coreProperties.xsd"
+    if fmt in ("pptx", "xlsx"):
+        prefix = "ppt/" if fmt == "pptx" else "xl/"
+        if n.startswith(prefix):
+            name = {
+                "http://schemas.openxmlformats.org/drawingml/2006/chart": "dml-chart",
+                "http://schemas.openxmlformats.org/drawingml/2006/main": "dml-main",
+                "http://schemas.openxmlformats.org/drawingml/2006/diagram": "dml-diagram",
+                "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing": "dml-spreadsheetDrawing",
+                "http://schemas.openxmlformats.org/presentationml/2006/main": "pml",
+                "http://schemas.openxmlformats.org/spreadsheetml/2006/main": "sml",
+            }.get(namespace)
+            return ISO / (name + ".xsd") if name else None
     for part, filename in [
         ("docProps/app.xml", "shared-documentPropertiesExtended"),
         ("docProps/custom.xml", "shared-documentPropertiesCustom"),
@@ -137,22 +153,60 @@ def baseline(root):
     return d
 
 
-def structure(doc):
+FORMATS = {
+    "docx": (MAIN, (TYPE + "document.main+xml", TYPE + "template.main+xml")),
+    "pptx": (
+        "ppt/presentation.xml",
+        (
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
+        ),
+    ),
+    "xlsx": (
+        "xl/workbook.xml",
+        ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",),
+    ),
+}
+
+
+def structure(doc, fmt="docx"):
     issues = []
-    for n in (CT, MAIN, "_rels/.rels"):
+    main, types = FORMATS[fmt]
+    for n in (CT, main, "_rels/.rels"):
         if n not in doc:
             issues.append({"rule": "MISSING_PART", "part": n})
     for n, data in doc.items():
+        if (
+            fmt != "docx"
+            and not n.endswith((".xml", ".rels"))
+            and not n.startswith(
+                (
+                    "ppt/media/",
+                    "xl/media/",
+                    "docProps/thumbnail.",
+                    "ppt/fonts/",
+                    "xl/fonts/",
+                )
+            )
+            and not re.fullmatch(r"xl/printerSettings/printerSettings\d+\.bin", n)
+            and not (fmt == "pptx" and re.fullmatch(r"ppt/embeddings/[^/]+\.xlsx", n))
+        ):
+            issues.append({"rule": "UNVERIFIED_PART", "part": n})
         if not n.endswith((".xml", ".rels")):
             continue
         d = xml(data)
-        if n == CT and not any(
-            a.get("PartName") == "/" + MAIN
-            and a.get("ContentType")
-            in (TYPE + "document.main+xml", TYPE + "template.main+xml")
-            for a in d
-        ):
-            issues.append({"rule": "MAIN_TYPE"})
+        if n == CT:
+            # SDK writers may use the main type as the default for .xml.
+            overrides = [
+                a.get("ContentType") for a in d if a.get("PartName") == "/" + main
+            ]
+            defaults = [
+                a.get("ContentType")
+                for a in d
+                if a.get("Extension", "").lower() == "xml"
+            ]
+            effective = overrides or defaults
+            if len(effective) != 1 or effective[0] not in types:
+                issues.append({"rule": "MAIN_TYPE"})
         if n.endswith(".rels"):
             base = posixpath.dirname(posixpath.dirname(n))
             for rel in d:
@@ -166,7 +220,7 @@ def structure(doc):
                     not in doc
                 ):
                     issues.append({"rule": "REL", "part": n})
-        path = schema_path(n)
+        path = schema_path(n, fmt, ET.QName(d).namespace)
         if path:
             validator = schema(path)
             if not validator.validate(baseline(d)):
