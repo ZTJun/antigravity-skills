@@ -59,7 +59,7 @@ mid-way and recomputing all indices.
 ### Step 2 — Copy Minimal Template
 
 ```bash
-cp -r templates/minimal_xlsx/ /tmp/xlsx_work/
+cp -r SKILL_DIR/templates/minimal_xlsx/ /tmp/xlsx_work/
 ```
 
 The template gives you a complete, valid 7-file xlsx skeleton:
@@ -246,7 +246,7 @@ then fill in indices while writing worksheet XML. This avoids re-counting indice
 `sharedStrings.xml` from a plain list of strings:
 
 ```bash
-python3 scripts/shared_strings_builder.py \
+python3 SKILL_DIR/scripts/shared_strings_builder.py \
   "Item" "FY2024" "FY2025" "Revenue" "Gross Profit" \
   > /tmp/xlsx_work/xl/sharedStrings.xml
 ```
@@ -254,7 +254,7 @@ python3 scripts/shared_strings_builder.py \
 Or interactively from a file listing one string per line:
 
 ```bash
-python3 scripts/shared_strings_builder.py --file strings.txt \
+python3 SKILL_DIR/scripts/shared_strings_builder.py --file strings.txt \
   > /tmp/xlsx_work/xl/sharedStrings.xml
 ```
 
@@ -489,7 +489,7 @@ The `$` character needs no XML escaping — write it literally.
 **Pack**:
 
 ```bash
-python3 scripts/xlsx_pack.py /tmp/xlsx_work/ /path/to/output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_work/ /path/to/output.xlsx
 ```
 
 `xlsx_pack.py` will:
@@ -500,7 +500,7 @@ python3 scripts/xlsx_pack.py /tmp/xlsx_work/ /path/to/output.xlsx
 **Validate**:
 
 ```bash
-python3 scripts/formula_check.py /path/to/output.xlsx
+python3 SKILL_DIR/scripts/formula_check.py /path/to/output.xlsx
 ```
 
 `formula_check.py` will:

@@ -6,17 +6,17 @@ This is an EDIT task. You MUST preserve all original sheets and data. Never crea
 
 ```bash
 # Step 1: Identify errors
-python3 scripts/formula_check.py input.xlsx --json
+python3 SKILL_DIR/scripts/formula_check.py input.xlsx --json
 
 # Step 2: Unpack
-python3 scripts/xlsx_unpack.py input.xlsx /tmp/xlsx_work/
+python3 SKILL_DIR/scripts/xlsx_unpack.py input.xlsx /tmp/xlsx_work/
 
 # Step 3: Fix each broken <f> element in the worksheet XML using the Edit tool
 #   (see Error-to-Fix mapping below)
 
 # Step 4: Pack and validate
-python3 scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
-python3 scripts/formula_check.py output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
+python3 SKILL_DIR/scripts/formula_check.py output.xlsx
 ```
 
 ## Error-to-Fix Mapping

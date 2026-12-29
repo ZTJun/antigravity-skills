@@ -97,6 +97,35 @@ def copy_payload(source, root, stage):
         subprocess.run(command, check=True)
 
 
+def prepare_minimax(stage):
+    """Apply the repository's invocation and runtime policy before comparing files."""
+    skills = stage / 'skills'
+    invocation_key = re.compile(
+        r'''^[ \t]*['"]?(?:disable-model-invocation|opencode/autoinvoke)['"]?[ \t]*:''',
+        re.MULTILINE,
+    )
+    for name in ('minimax-docx', 'minimax-xlsx', 'pptx-generator', 'minimax-pdf'):
+        entry = skills / name / 'SKILL.md'
+        if not (entry.parent / 'LICENSE').is_file():
+            raise ValueError(f'{name}: missing LICENSE')
+        text = entry.read_text(encoding='utf-8')
+        header, sep, body = text.partition('\n---\n')
+        if (not sep or not header.startswith('---\n') or header.count('\nmetadata:\n') != 1
+                or invocation_key.search(header)):
+            raise ValueError(f'{name}: review changed upstream frontmatter')
+        header = header.replace('\nmetadata:\n', '\ndisable-model-invocation: true\nmetadata:\n  opencode/autoinvoke: false\n')
+        entry.write_text(header + sep + body, encoding='utf-8')
+
+    for project in ('MiniMaxAIDocx.Cli', 'MiniMaxAIDocx.Core'):
+        path = skills / 'minimax-docx/scripts/dotnet' / project / f'{project}.csproj'
+        old = b'<TargetFramework>net8.0</TargetFramework>'
+        new = b'<TargetFrameworks>net8.0;net10.0</TargetFrameworks>'
+        data = path.read_bytes()
+        if data.count(old) != 1 or data.count(b'<TargetFramework') != 1:
+            raise ValueError(f'{project}: review changed upstream target framework')
+        path.write_bytes(data.replace(old, new))
+
+
 def compare_payload(stage, preview):
     fix_frontmatter(stage / 'skills')
     changes = []
@@ -159,6 +188,8 @@ def main(target, preview=False):
                 try:
                     stage = root.parent / 'payload'
                     copy_payload(source, root, stage)
+                    if name == 'minimax-skills':
+                        prepare_minimax(stage)
                     compare_payload(stage, preview)
                 except (OSError, ValueError, subprocess.CalledProcessError) as exc:
                     errors.append(f"{name}: {exc}")

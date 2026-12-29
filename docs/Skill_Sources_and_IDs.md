@@ -13,6 +13,12 @@
 | `remotion` | `remotion-best-practices` |
 | `workflow_skill_creator` | `workflow-skill-creator` |
 
+## MiniMax 官方技能
+
+`minimax-skills` 从 [MiniMax-AI/skills](https://github.com/MiniMax-AI/skills/tree/main/skills) 的 `main` 同步 `minimax-docx`、`minimax-xlsx`、`pptx-generator`、`minimax-pdf`。Word 保留自身 LICENSE，其余同步仓库根 MIT 声明。每日 Sync Skills 和本地共用[来源清单](../skills_sources.json)。
+
+用 `npm run outdated -- minimax-skills` 预览，确认目标无冲突后用 `npm run sync -- minimax-skills --apply` 写入，按[维护流程](Skill_Lifecycle.md)重建索引并检查差异。同步前在临时副本中设置四项技能为手动调用，并为 Word 的 Cli、Core 保留 .NET 8 和 10 双目标。上游调整对应字段或项目结构时须复核适配。仅同步文件，依赖安装与运行需单独审阅。
+
 ## 已定位上游，自动同步待确认
 
 以下记录基于本仓库 `5952b6e`，同步状态以[来源清单](../skills_sources.json)为准。恢复同步前需逐项审查差异，特别是已提交的本地适配和上游已移除的旧文件，见[同步流程](Skill_Lifecycle.md)。

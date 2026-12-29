@@ -6,6 +6,7 @@
 
 | 交付目标 | 技能 | 使用前确认 |
 | --- | --- | --- |
+| 独立制作 PDF、重排或填表 | [minimax-pdf](../skills/minimax-pdf/SKILL.md) | 部分脚本缺依赖时会自动安装，封面可能联网加载字体。先核准环境与网络权限。字段盘点会输出已有值，只对脱敏副本操作；实名填充留在本地，交由本人验收。 |
 | 把 Markdown 报告重组为中文专题页 | [sn-md-to-html-report](../skills/sn-md-to-html-report/SKILL.md) | 允许调整原文顺序和结构。 |
 | 反复构建技术报告、文章或网站 | [quarto-authoring](../skills/quarto-authoring/SKILL.md) | 使用 `.qmd` 和 [Quarto CLI](https://quarto.org/docs/download/)。 |
 | 修改数据后重新导出 SVG 信息图 | [infographic-creator](../skills/infographic-creator/SKILL.md) | 离线交付前检查外部脚本和字体。 |
