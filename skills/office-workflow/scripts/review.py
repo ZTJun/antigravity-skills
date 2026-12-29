@@ -4,6 +4,7 @@ import posixpath
 import re
 from urllib.parse import unquote
 
+from editorial import prose, repeated_shapes
 from parts import ET, TOKEN, R, xml
 
 PRESENTATION = "ppt/presentation.xml"
@@ -34,10 +35,10 @@ def placeholders(doc):
     return found
 
 
-def target(doc, source, ref, *kinds):
+def target(doc, source, ref, *kinds, attr="id"):
     folder, name = posixpath.split(source)
     rels = xml(doc[f"{folder}/_rels/{name}.rels"])
-    key = ref.get(f"{{{R}}}id")
+    key = ref.get(f"{{{R}}}{attr}")
     matches = [
         r
         for r in rels
@@ -57,6 +58,8 @@ def target(doc, source, ref, *kinds):
 
 def slides(doc):
     warnings = []
+    errors = []
+    smartart = 0
     ids = xml(doc[PRESENTATION]).findall("p:sldIdLst/p:sldId", NS)
     if not ids:
         raise ValueError("NO_SLIDES")
@@ -64,6 +67,20 @@ def slides(doc):
         part = target(doc, PRESENTATION, ref, "slide")
         slide = xml(doc[part])
         loc = {"slide": number, "part": part}
+        for diagram in slide.iter(
+            "{http://schemas.openxmlformats.org/drawingml/2006/diagram}relIds"
+        ):
+            smartart += 1
+            for attr, kind in [
+                ("dm", "diagramData"),
+                ("lo", "diagramLayout"),
+                ("qs", "diagramQuickStyle"),
+                ("cs", "diagramColors"),
+            ]:
+                try:
+                    target(doc, part, diagram, kind, attr=attr)
+                except (KeyError, ValueError):
+                    errors.append({**loc, "rule": "SMARTART_REL", "relation": kind})
         if (
             slide.find(".//p:pic", NS) is not None
             and slide.find(".//a:t", NS) is None
@@ -76,8 +93,19 @@ def slides(doc):
                     "reason": "本页含图片但未找到文字或图表框；核对是否整页栅格化",
                 }
             )
+        blocks = []
         for index, shape in enumerate(slide.findall(".//p:sp", NS), 1):
             text = "".join(t.text or "" for t in shape.findall(".//a:t", NS)).strip()
+            placeholder = shape.find("p:nvSpPr/p:nvPr/p:ph", NS)
+            role = placeholder.get("type") if placeholder is not None else None
+            if role not in ("sldNum", "dt", "ftr", "hdr"):
+                paragraphs = [
+                    "".join(t.text or "" for t in p.findall(".//a:t", NS))
+                    for p in shape.findall("p:txBody/a:p", NS)
+                ]
+                visible = "\n".join(paragraphs).strip()
+                blocks.append((index, role, " ".join(visible.split()).rstrip("。")))
+                warnings.extend(prose(visible, **loc, shape=index))
             if re.fullmatch(r"\d{1,3}\s*[|｜/]\s*[A-Z][A-Z &-]{1,35}", text):
                 warnings.append(
                     {
@@ -100,7 +128,13 @@ def slides(doc):
                         "reason": "文本框设置了字号缩放，核对投影可读性与同级标题",
                     }
                 )
-    return {"slides": len(ids), "warnings": warnings, "errors": []}
+        warnings.extend(repeated_shapes(blocks, **loc))
+    return {
+        "slides": len(ids),
+        "smartart": smartart,
+        "warnings": warnings,
+        "errors": errors,
+    }
 
 
 # Only ordinary A1 row/column ranges can be compared statically. Named ranges,

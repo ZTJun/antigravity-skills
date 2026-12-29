@@ -33,6 +33,7 @@ from parts import (
     tag_of,
     xml,
 )
+from properties import metadata
 
 
 def write(path, data):
@@ -264,6 +265,10 @@ def execute(args):
     else:
         doc = load(args.input)
     fmt = args.input.suffix.lower().lstrip(".")
+    if mode == "metadata":
+        if fmt not in ("docx", "dotx", "pptx", "xlsx"):
+            raise ValueError("UNSUPPORTED_FORMAT")
+        return metadata(doc, load(args.before) if args.before else None), 0
     if fmt in ("pptx", "xlsx"):
         if mode != "check":
             raise ValueError("CHECK_ONLY")
@@ -353,6 +358,7 @@ def main():
         "doctor",
         "setup",
         "inspect",
+        "metadata",
         "template",
         "draft",
         "check",
@@ -364,7 +370,9 @@ def main():
         if cmd in ("doctor", "setup"):
             continue
         p.add_argument("input", type=Path)
-        if cmd not in ("inspect", "check"):
+        if cmd == "metadata":
+            p.add_argument("--before", type=Path)
+        if cmd not in ("inspect", "check", "metadata"):
             p.add_argument("output", type=Path)
         if cmd == "draft":
             p.add_argument("--content", type=Path, required=True)

@@ -30,6 +30,32 @@ office check model.xlsx --require-filled
 - XLSX：`sheet` 按工作簿顺序从 1 开始，`cell` 为单元格地址，`anchor` 是工作表绘图中的锚点序号。统计公式单元格，查错误值、显式断引用、简单跨表引用和空缓存。追踪常规条形、柱形、饼图的分类和值引用；复杂范围、多级分类、其他图形需在 Excel 另验。`barChart` 包括横条和竖柱；组合图按图表组计。统计结果必须与预期相符。
 - 使用仓库中的 Transitional 基础 XSD 及 Microsoft 365 SDK。遇到 `NO_SCHEMA`、`UNVERIFIED_PART`、无法处理的兼容扩展、VML 或 OLE 等，保留原件并报告覆盖缺口；不能据此断言 Office 文件损坏。自定义 XML 的业务内容另验。`draft`、`fix`、`preview`、`final` 均不用于 PPTX/XLSX。
 
+## Editorial
+
+`office check` 在原有检查中附加只读 Warning。Word 主文档的普通段落与 PowerPoint 普通形状可提示连续中文括注、常见代码路径和少量泛化保留句。PPTX 另查显式标题与副标题占位符重复、同页较长文本框重复。仅做字面比较，不推断语义或作者；`autofix: false`。Word 编辑意见按 `location.part` 和 `paragraph` 定位，PPTX 按 `slide`、`shape` 定位。警告不会输出命中的正文。
+
+`EMPTY_SUMMARY`、`VISUAL_NOISE`、`WEAK_HIERARCHY` 和 `DIRECTION_SPACING` 由审稿者依照 [编辑与冷读指南](references/reader-review.md) 结合语境判断。网页、Slidev、图片、图表内部文字和备注需另查。没有 Warning 仍要做读者复述和视觉检查。
+
+PPTX 报告的 `smartart` 统计幻灯片中出现的 `dgm:relIds`。`SMARTART_REL` 表示数据、布局、快速样式或颜色的关系缺失、指错类型或未找到目标。该检查不生成图示，也不能证明 PowerPoint 中的节点仍可编辑。若 `NO_SCHEMA` 等前置检查阻断，则不会进入此步骤。
+
+## Metadata
+
+每个制作工具保存到新副本后，对照它收到的上一版。比如从模板生成草稿，再用另一个工具编辑副本：
+
+```bash
+office metadata course.dotx
+office metadata draft.docx --before course.dotx
+office metadata revised.docx --before draft.docx
+```
+
+同样适用 `.pptx`、`.xlsx`。`metadata_only` 仅表示完成盘点。单文件显示字段是否存在（含空值），双文件只显示 `added`、`changed`、`removed`。只输出固定类别，不输出属性值、自定义键名、文件路径或链接目标，不访问外链。对照能定位发生变化的保存步骤，无法凭字段名断定是哪个库写入。
+
+- `creator`、`lastModifiedBy`、`Company`、`Manager`、`Template`、`HyperlinkBase`：由本人在本地核实是否带入账号、组织、路径或旧模板。Word 的 `draft` 对已有核心属性中的作者与最后编辑者写入占位符；其他属性仍需检查。
+- `Application`、`AppVersion`、时间戳和修订号：记录必要变化，保留合法兼容信息。不要一键清空全部 `docProps`。
+- `customProperties`、`customXml`、`otherProperties`、`externalRelationships`：分类汇总，重新序列化也可能触发差异。确认自定义 XML 是否支撑绑定控件，勿直接删除。`embedded.` 表示一层内嵌 DOCX、PPTX 或 XLSX；`uninspectedEmbeddings` 需另外检查。
+
+仅覆盖常规 `docProps` 路径、上述部件和关系；批注、图片、自由文本和应用自己的历史数据仍可能泄露身份。变化为空也可能两版都带有同一个旧值。该命令独立于 `check` 和原生验收，不能签发脱敏证明。
+
 ## Word 生成与检查
 
 有模板时跳过 `template`。没有时，`style.json` 可写 `{"font":"宋体","western":"Times New Roman","size":12,"line":1.5,"indent_chars":2,"margin_mm":25.4}`，得到 A4 基础样式与 `{{Body}}` 槽。字体按要求及实际安装情况填写；复杂要求另编原生模板。

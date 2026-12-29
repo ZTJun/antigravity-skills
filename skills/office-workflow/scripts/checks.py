@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote
 
+from editorial import prose
 from parts import CORE, CT, ET, MAIN, TYPE, M, W, dump, package, set_text, stories, xml
 
 HERE = Path(__file__).resolve().parent
@@ -345,10 +346,20 @@ def lint(doc, fix=False):
             guarded = [
                 m.span()
                 for m in re.finditer(
-                    r"`[^`]*`|(?:https?://|[A-Za-z]:\\|/)[^\s]+|\{\{[^}]+\}\}", text
+                    r"`[^`]*`|(?:https?://|[A-Za-z]:\\|/)[^\s“”‘’「」『』，。；]+|\{\{[^}]+\}\}",
+                    text,
                 )
             ]
             bad_quotes = quote_ranges(text, guarded)
+            if (
+                not fix
+                and name == MAIN
+                and not skip
+                and next(p.iterancestors(W + "tbl"), None) is None
+            ):
+                hits.extend(
+                    prose(text, format="docx", location={"part": name, "paragraph": pi})
+                )
             changes = []
             for i, c in enumerate(text):
                 if i not in bad_quotes and any(a <= i < b for a, b in guarded):
@@ -363,9 +374,13 @@ def lint(doc, fix=False):
                     rule = "SPACE_SPECIAL"
                 elif c == " " and l == " ":
                     rule = "SPACE_REPEAT"
-                elif c == " " and (
-                    (CJK.match(l) and re.match("[a-zA-Z]", r))
-                    or (CJK.match(r) and re.match("[a-zA-Z]", l))
+                elif (
+                    c == " "
+                    and (
+                        (CJK.match(l) and re.match("[a-zA-Z]", r))
+                        or (CJK.match(r) and re.match("[a-zA-Z]", l))
+                    )
+                    and not any(i == end or i + 1 == start for start, end in guarded)
                 ):
                     rule = "CJK_LATIN"
                 elif c == "\ufffc" and (CJK.match(l) or CJK.match(r)):
