@@ -34,7 +34,7 @@ office check model.xlsx --require-filled
 
 `office check` 在原有检查中附加只读 Warning。Word 主文档的普通段落与 PowerPoint 普通形状可提示连续中文括注、常见代码路径和少量泛化保留句。PPTX 另查显式标题与副标题占位符重复、同页较长文本框重复。仅做字面比较，不推断语义或作者；`autofix: false`。Word 编辑意见按 `location.part` 和 `paragraph` 定位，PPTX 按 `slide`、`shape` 定位。警告不会输出命中的正文。
 
-`EMPTY_SUMMARY`、`VISUAL_NOISE`、`WEAK_HIERARCHY` 和 `DIRECTION_SPACING` 由审稿者依照 [编辑与冷读指南](references/reader-review.md) 结合语境判断。网页、Slidev、图片、图表内部文字和备注需另查。没有 Warning 仍要做读者复述和视觉检查。
+`EMPTY_SUMMARY`、`VISUAL_NOISE`、`WEAK_HIERARCHY` 和 `DIRECTION_SPACING` 由审稿者依照 [编辑与冷读指南](references/reader-review.md) 结合语境判断。`DUPLICATE_MESSAGE` 自动检查只比较同页文本框，图文之间的语义重复需要看实际渲染页。网页、Slidev、图片、图表内部文字和备注需另查。没有 Warning 仍要做读者复述和视觉检查。
 
 PPTX 报告的 `smartart` 统计幻灯片中出现的 `dgm:relIds`。`SMARTART_REL` 表示数据、布局、快速样式或颜色的关系缺失、指错类型或未找到目标。该检查不生成图示，也不能证明 PowerPoint 中的节点仍可编辑。若 `NO_SCHEMA` 等前置检查阻断，则不会进入此步骤。
 
