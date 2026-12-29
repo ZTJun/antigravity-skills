@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 from zipfile import BadZipFile
 
+import font_probe
 import review
 from checks import CACHE, DC_HASH, DLL, HERE, ISO, dotnet, lint, sdk, structure
 from parts import (
@@ -256,8 +257,51 @@ def check_embedded(doc, report):
     return pending_fields
 
 
+def formula_scan(doc):
+    """Run the sibling checker on the same snapshot. Never forward its output."""
+    checker = HERE.parents[1] / "minimax-xlsx/scripts/formula_check.py"
+    if not checker.is_file():
+        raise ValueError("FORMULA_SCAN_MISSING")
+    with tempfile.TemporaryDirectory(prefix="formula-check-") as tmp:
+        src = Path(tmp) / "input.xlsx"
+        write(src, package(doc))
+        try:
+            result = subprocess.run(
+                [sys.executable, "-IB", checker, src, "--json"],
+                check=False,
+                cwd=tmp,
+                capture_output=True,
+                timeout=30,
+            )
+            scan = json.loads(result.stdout)
+            names, count, errors = (
+                scan["sheets_checked"],
+                scan["formula_count"],
+                scan["errors"],
+            )
+            if (
+                not isinstance(names, list)
+                or not all(isinstance(n, str) for n in names)
+                or type(count) is not int
+                or count < 0
+                or not isinstance(errors, list)
+                or not all(isinstance(e["type"], str) for e in errors)
+                or scan["error_count"] != len(errors)
+                or result.returncode != int(bool(errors))
+            ):
+                raise ValueError
+        except (ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+            raise ValueError("FORMULA_SCAN_FAILED") from None
+    return scan
+
+
 def execute(args):
     mode = args.command
+    if mode == "check" and args.formula_check and args.input.suffix.lower() != ".xlsx":
+        raise ValueError("XLSX_REQUIRED")
+    if mode == "doctor" and args.fonts:
+        result = font_probe.probe()
+        return result, {"ok": 0, "unavailable": 2}.get(result["status"], 1)
     if mode in ("doctor", "setup"):
         return (doctor if mode == "doctor" else setup)(), 0
     if mode == "template":
@@ -275,7 +319,11 @@ def execute(args):
         errors = gate(doc, fmt)
         if errors:
             return {"status": "blocked", "errors": errors}, 1
-        report = review.slides(doc) if fmt == "pptx" else review.workbook(doc)
+        if fmt == "pptx":
+            report = review.slides(doc)
+        else:
+            scan = formula_scan(doc) if args.formula_check else None
+            report = review.workbook(doc, formula_scan=scan)
         fields = review.placeholders(doc)
         if fmt == "pptx":
             fields.update(check_embedded(doc, report))
@@ -367,6 +415,12 @@ def main():
         "final",
     ):
         p = sub.add_parser(cmd)
+        if cmd == "doctor":
+            p.add_argument(
+                "--fonts",
+                action="store_true",
+                help="Probe macOS LibreOffice with a synthetic document",
+            )
         if cmd in ("doctor", "setup"):
             continue
         p.add_argument("input", type=Path)
@@ -379,6 +433,11 @@ def main():
             p.add_argument("--metadata", type=Path)
         if cmd == "check":
             p.add_argument("--require-filled", action="store_true")
+            p.add_argument(
+                "--formula-check",
+                action="store_true",
+                help="Cross-check a redacted XLSX with minimax-xlsx",
+            )
         if cmd == "preview":
             p.add_argument("--placeholder-only", action="store_true", required=True)
             p.add_argument("--private-field", action="append", default=[])

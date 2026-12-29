@@ -210,9 +210,11 @@ def check_formula(text, names, loc, errors, warnings):
             return
 
 
-def workbook(doc):
+def workbook(doc, *, formula_scan=None):
     errors, warnings, charts = [], [], []
     formulas = 0
+    worksheets = []
+    expressions = 0
     sheets = xml(doc[WORKBOOK]).findall("s:sheets/s:sheet", NS)
     names = {s.get("name").casefold() for s in sheets}
     if not names:
@@ -220,11 +222,16 @@ def workbook(doc):
     for index, ref in enumerate(sheets, 1):
         part = target(doc, WORKBOOK, ref, "worksheet", "chartsheet")
         sheet = xml(doc[part])
+        if sheet.tag == f"{{{S}}}worksheet":
+            worksheets.append(ref.get("name"))
         for cell in sheet.findall("s:sheetData/s:row/s:c", NS):
             f = cell.find("s:f", NS)
             loc = {"sheet": index, "cell": cell.get("r"), "part": part}
             if f is not None:
                 formulas += 1
+                # The secondary checker counts expressions, not shared followers.
+                if f.text:
+                    expressions += 1
                 check_formula(f.text or "", names, loc, errors, warnings)
                 if not cell.findtext("s:v", namespaces=NS):
                     warnings.append(
@@ -277,10 +284,34 @@ def workbook(doc):
                             ]
                             if None not in sizes and sizes[0] != sizes[1]:
                                 errors.append({**pos, "rule": "SERIES_LENGTH"})
-    return {
+    report = {
         "sheets": len(sheets),
         "formulas": formulas,
         "charts": charts,
         "warnings": warnings,
         "errors": errors,
     }
+    if formula_scan is not None:
+        checked = formula_scan["sheets_checked"]
+        count = formula_scan["formula_count"]
+        report["formula_scan"] = {
+            "worksheets": len(checked),
+            "expected_worksheets": len(worksheets),
+            "formulas": count,
+            "expected_formulas": expressions,
+        }
+        if sorted(checked) != sorted(worksheets) or count != expressions:
+            errors.append(
+                {
+                    "rule": "FORMULA_COVERAGE",
+                    "reason": "工作表或公式扫描范围不符，须补查",
+                }
+            )
+        for issue in formula_scan["errors"]:
+            if issue["type"] in ("unknown_name_ref", "broken_sheet_ref"):
+                # MiniMax's regex also matches quoted literals and case variants.
+                # Actual missing sheets are independently checked by check_formula.
+                warnings.append({"rule": "FORMULA_REVIEW"})
+            else:
+                errors.append({"rule": "FORMULA_ERROR"})
+    return report

@@ -15,13 +15,18 @@ office inspect /path/to/course.dotx
 
 `setup` 仅准备本地校验工具。使用已有且能导入 `lxml` 的 Python 环境；换目录后 `uv run --no-project` 可能选到另一个解释器。校验器不启动 HTTPS 服务，不需要信任开发证书。版本更新后请重跑 `setup`。
 
+### 可选工具
+
+- OfficeCLI 由包管理器维护时，在调用环境设 `OFFICECLI_SKIP_UPDATE=1`、`OFFICECLI_NO_AUTO_INSTALL=1`，再执行一次 `officecli config autoUpdate false`。直接启动进程的客户端也要传入变量，避免刷新已链接的技能。
+- macOS 使用 `office doctor --fonts` 单独诊断 LibreOffice。用隔离配置导出合成样稿，由 Poppler 检查四种字体嵌入与中英文提取。若返回 `set_process_fontconfig_file`，仅给转换进程传 `FONTCONFIG_FILE="$(brew --prefix)/etc/fonts/fonts.conf"`。`check_fonts` 需复查字体和实际字形；`unavailable` 表示工具缺失。无界面结果不能代替 [Office 原生验收](SKILL.md#office-交付门槛)。
+
 ## 演示与工作簿的只读检查
 
 先读 [Slides](references/slides.md) 或 [Excel](references/excel.md)。网页和 Slidev 源码走浏览器验收。对标准无宏的 Office 文件使用：
 
 ```bash
 office check deck.pptx
-office check model.xlsx --require-filled
+office check model.xlsx --require-filled --formula-check  # 仅脱敏副本
 ```
 
 `check` 不启动应用，不刷新外链，不改写输入。返回码 0 表示静态检查未见阻断，1 表示发现问题，2 表示无法完成。`formal_checks_only` 不证明原生渲染、重算、口径或隐私合格。`--require-filled` 检查约定的 `{{字段}}`，PPTX/XLSX 仅返回残留键数量，不能发现全部非标准标记或图像里的信息。
@@ -29,6 +34,8 @@ office check model.xlsx --require-filled
 - PPTX：`slide` 从 1 开始按演示文稿顺序计，含隐藏页；`shape` 是该页普通形状序号。筛查整页图片、编号标签和显式缩字。标签只作候选，需确认实际位置。内嵌的标准 `.xlsx` 另行检查。无法从静态文件证明字体实际加载或投影可读。
 - XLSX：`sheet` 按工作簿顺序从 1 开始，`cell` 为单元格地址，`anchor` 是工作表绘图中的锚点序号。统计公式单元格，查错误值、显式断引用、简单跨表引用和空缓存。追踪常规条形、柱形、饼图的分类和值引用；复杂范围、多级分类、其他图形需在 Excel 另验。`barChart` 包括横条和竖柱；组合图按图表组计。统计结果必须与预期相符。
 - 使用仓库中的 Transitional 基础 XSD 及 Microsoft 365 SDK。遇到 `NO_SCHEMA`、`UNVERIFIED_PART`、无法处理的兼容扩展、VML 或 OLE 等，保留原件并报告覆盖缺口；不能据此断言 Office 文件损坏。自定义 XML 的业务内容另验。`draft`、`fix`、`preview`、`final` 均不用于 PPTX/XLSX。
+
+`--formula-check` 仅用于脱敏 XLSX。使用同级 `minimax-xlsx` 检查临时副本，按工作表名称集合和非空公式表达式总数核对，排除图表页与共享公式从属单元格。报告只显示数量与诊断。`FORMULA_COVERAGE` 阻断该次检查，按关系补查漏扫内容，保留原件。`FORMULA_REVIEW` 提醒复查名称及跨表引用。检查器缺失或失败时返回 2。省略开关只做内置检查。
 
 ## Editorial
 

@@ -9,15 +9,13 @@
 ## 选制作工具
 
 - 已有工作簿先复制，按 `minimax-xlsx` 的 `references/edit.md` 查看工作簿关系，按表名和标签找目标。列出不可损坏的公式、样式、定义名称、表、筛选、冻结、验证、条件格式、隐藏状态、图表、打印区及外部连接。仅改目标区域，保存后比较差异。不得自动刷新外链、执行宏或把带宏文件改扩展名交付。
-- 新建或增补原生对象可用 `OfficeCli` 的 `skills/officecli-xlsx/SKILL.md`。所有调用（包括查询帮助）设置 `OFFICECLI_SKIP_UPDATE=1`，防止版本刷新改写链接到工作区的技能。先查本机 `help xlsx chart`、`help xlsx cell`。编辑后先保存或关闭自己的驻留副本，再交给外部检查器，避免读取旧版本。未授权安装时沿用已有工具。
+- 新建或增补原生对象可用 [OfficeCLI](../README.md#可选工具) 的 `skills/officecli-xlsx/SKILL.md`。先查本机 `help xlsx chart`、`help xlsx cell`。编辑后先保存或关闭自己的驻留副本，再交给外部检查器，避免读取旧版本。未授权安装时沿用已有工具。
 
 ## 公式先于图表
 
 1. 输入、假设、计算和展示可在同表分区，无需为小任务建立多张表。保留可变参数的来源和单位。计算写入公式，检查相对、绝对、混合引用，跨表名称转义和目标版本函数支持。新增行后需要扩展的区域必须验证扩展行为。
 2. 明确空白、零分母、负数、重复键、未匹配值和日期边界各代表什么。不可用 `IFERROR(...,0)` 藏起错误。汇总比率通常用分子合计除以分母合计；仅在等权有意义时平均比率。按业务精度比较，区分显示舍入与参与计算的舍入。
-3. 对脱敏副本运行 `office.py check` 及可用的 `minimax-xlsx/scripts/formula_check.py 文件.xlsx --summary`，按其 `references/validate.md` 处理静态与动态检查。后者可能显示原文，不得对实名版回传结果。另用 Excel 实际重算，检查计算模式、错误值、缓存、溢出和循环引用。其他引擎只在副本上辅助，避免保存回原件。抽验首行、末行、合计和分支边界，并独立手算一个小样。
-
-**核对扫描覆盖率。** 将工作表和公式数量与预期、两个检查器的结果对照。某些 `formula_check.py` 版本遇到 `/xl/worksheets/...` 绝对目标时会重复拼接 `xl/`，出现 `Sheets: (none)`、0 个公式仍显示 PASS。已知有公式却漏扫时，标记该检查无效；按工作簿关系逐表补查，包括定义名称、共享公式、跨表和动态引用，无法补齐则阻断。不得为迁就工具改写原件。
+3. 对脱敏副本运行 `office.py check 文件.xlsx --formula-check` 核对公式与扫描覆盖率，漏扫须补查。用 Excel 实际重算，检查计算模式、错误值、缓存、溢出和循环引用。抽验首行、末行、合计和分支边界，并独立手算一个小样。
 
 ## 原生浮动图表
 
@@ -26,8 +24,8 @@
 以下为两个独立命令示例，按问题择一。仅在已准备的演练副本使用。`Sheet1!A1:B4` 首行为标题，A 列分类、B 列数值；合计在 B5，不能计入饼图。指定位置前确认空白、行列尺寸和打印区。
 
 ```bash
-OFFICECLI_SKIP_UPDATE=1 officecli add demo.xlsx /Sheet1 --type chart --prop chartType=bar --prop 'dataRange=Sheet1!A1:B4' --prop anchor=D2:L19
-OFFICECLI_SKIP_UPDATE=1 officecli add demo.xlsx /Sheet1 --type chart --prop chartType=pie --prop 'dataRange=Sheet1!A1:B4' --prop anchor=M2:U19
+officecli add demo.xlsx /Sheet1 --type chart --prop chartType=bar --prop 'dataRange=Sheet1!A1:B4' --prop anchor=D2:L19
+officecli add demo.xlsx /Sheet1 --type chart --prop chartType=pie --prop 'dataRange=Sheet1!A1:B4' --prop anchor=M2:U19
 ```
 
 检查工作表 → drawing 关系 → 锚点 → chart 关系 → 系列引用。对照类别和值的方向、数量、排序及筛选口径，确认标题、单位、图例、标签未遮挡数据。两单元格锚点只是定位方式之一，单单元格和绝对锚点也可用。只有图片、常量或缓存无法证明联动。不要假设表格扩展时图表会自动扩展。

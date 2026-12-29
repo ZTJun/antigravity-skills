@@ -3,6 +3,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import office
@@ -80,6 +81,77 @@ class Review(unittest.TestCase):
         doc[n] = doc[n].replace(b"'Missing data'!", b"data!")
         self.assertFalse(review.workbook(doc)["errors"])
 
+    def test_formula_coverage_rejects_false_pass_and_wrong_sheet(self):
+        doc = self.book()
+        doc["xl/_rels/workbook.xml.rels"] = link(
+            "worksheet", "/xl/worksheets/sheet2.xml"
+        )
+        for names, count in [([], 0), (["Other"], 1), (["Data"], 0)]:
+            scan = {"sheets_checked": names, "formula_count": count, "errors": []}
+            result = review.workbook(doc, formula_scan=scan)
+            self.assertIn("FORMULA_COVERAGE", [e["rule"] for e in result["errors"]])
+            self.assertNotIn("Other", str(result))
+            self.assertNotIn("Data", str(result))
+        scan["formula_count"] = 1
+        self.assertFalse(review.workbook(doc, formula_scan=scan)["errors"])
+
+    def test_real_formula_scan_counts_shared_primary_and_empty_sheet(self):
+        doc = self.book()
+        name = "xl/worksheets/sheet2.xml"
+        for cells, total, counted in [
+            (
+                '<c r="A1"><f t="shared" si="0" ref="A1:A2">B1</f></c><c r="A2"><f t="shared" si="0"/></c>',
+                2,
+                1,
+            ),
+            ("", 0, 0),
+        ]:
+            doc[name] = (
+                f'<worksheet xmlns="{review.S}"><sheetData><row>{cells}</row></sheetData></worksheet>'.encode()
+            )
+            result = review.workbook(doc, formula_scan=office.formula_scan(doc))
+            self.assertEqual(result["formulas"], total)
+            self.assertEqual(result["formula_scan"]["formulas"], counted)
+            self.assertFalse(result["errors"])
+        doc[review.WORKBOOK] = (
+            f'<workbook xmlns="{review.S}"><sheets/></workbook>'.encode()
+        )
+        with self.assertRaisesRegex(ValueError, "NO_SHEETS"):
+            review.workbook(doc)
+
+    def test_formula_scan_failure_and_redaction(self):
+        for data in [
+            b"private error",
+            b"{}",
+            b'{"sheets_checked":"Data","formula_count":0,"errors":[],"error_count":0}',
+        ]:
+            with (
+                patch.object(
+                    office.subprocess,
+                    "run",
+                    return_value=subprocess.CompletedProcess([], 0, data),
+                ),
+                self.assertRaisesRegex(ValueError, "^FORMULA_SCAN_FAILED$"),
+            ):
+                office.formula_scan(self.book())
+        scan = {
+            "sheets_checked": ["Data"],
+            "formula_count": 1,
+            "errors": [{"type": "unknown_name_ref", "formula": "PrivateName"}],
+        }
+        result = review.workbook(self.book(), formula_scan=scan)
+        self.assertFalse(result["errors"])
+        self.assertNotIn("PrivateName", str(result))
+        self.assertIn("FORMULA_REVIEW", [w["rule"] for w in result["warnings"]])
+        scan["errors"][0]["type"] = "error_value"
+        self.assertIn(
+            "FORMULA_ERROR",
+            [
+                e["rule"]
+                for e in review.workbook(self.book(), formula_scan=scan)["errors"]
+            ],
+        )
+
     def test_chart_sheet_and_hierarchical_categories(self):
         doc = self.book()
         doc["xl/_rels/workbook.xml.rels"] = link("chartsheet", "chartsheets/sheet2.xml")
@@ -99,6 +171,9 @@ class Review(unittest.TestCase):
         result = review.workbook(doc)
         self.assertFalse(result["errors"])
         self.assertEqual(result["warnings"][0]["rule"], "VERIFY_RANGE")
+        self.assertFalse(
+            review.workbook(doc, formula_scan=office.formula_scan(doc))["errors"]
+        )
 
     def test_unknown_extension_has_no_schema(self):
         n = "xl/charts/style1.xml"
@@ -160,6 +235,26 @@ class Review(unittest.TestCase):
             report = json.loads(result.stdout)
             self.assertEqual(report["status"], "formal_checks_only")
             if fmt == "xlsx":
+                trial = subprocess.run(
+                    [
+                        sys.executable,
+                        "-B",
+                        office.__file__,
+                        "check",
+                        path,
+                        "--formula-check",
+                    ],
+                    check=False,
+                    capture_output=True,
+                )
+                checked = json.loads(trial.stdout)
+                scanned = checked["formula_scan"]
+                self.assertNotIn(str(path), str(checked))
+                self.assertEqual(trial.returncode, int(bool(checked["errors"])))
+                if scanned["worksheets"] < scanned["expected_worksheets"]:
+                    self.assertIn(
+                        "FORMULA_COVERAGE", [e["rule"] for e in checked["errors"]]
+                    )
                 self.assertEqual(len(report["charts"]), 2)
                 self.assertIn("STATIC_SERIES", [i["rule"] for i in report["warnings"]])
             else:

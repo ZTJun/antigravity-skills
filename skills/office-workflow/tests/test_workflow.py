@@ -4,12 +4,41 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import office as app
 
 
 class Workflow(unittest.TestCase):
+    def test_fonts_missing_dependencies(self):
+        with patch.dict("os.environ", {"PATH": ""}):
+            result = app.font_probe.probe()
+        self.assertEqual(result["status"], "unavailable")
+        self.assertIn("pdffonts", result["missing"])
+
+    def test_fonts_conversion_must_produce_a_pdf(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            self.assertRaisesRegex(ValueError, "FONT_PROBE_NO_PDF"),
+        ):
+            app.font_probe.render(Path(tmp), "/usr/bin/true", {})
+
+    def test_fodt_detection_requires_xml_declaration(self):
+        # Without it LibreOffice can import the XML as spreadsheet data.
+        self.assertTrue(app.font_probe.sample().startswith("<?xml "))
+
+    def test_font_substitution_and_embedding(self):
+        listing = """name type encoding emb sub uni object ID
+--- --- --- --- --- --- --- ---
+AAAAAA+PingFangSC-Regular Type 1 Builtin yes yes yes 35 0
+BAAAAA+HelveticaNeue TrueType WinAnsi no no yes 20 0
+CAAAAA+LiberationSerif TrueType WinAnsi yes yes yes 26 0"""
+        missing = app.font_probe.missing_fonts(listing)
+        self.assertNotIn("PingFang SC", missing)
+        self.assertIn("Helvetica Neue", missing)
+        self.assertIn("Times New Roman", missing)
+
     def setUp(self):
         self.doc = app.blank(
             {"font": "SimSun", "western": "Times New Roman", "size": 12}
