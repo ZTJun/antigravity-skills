@@ -1,6 +1,6 @@
 # 在 Devin 中接入 AnySearch
 
-需要让客户端直接调用搜索工具时，可使用[本地服务](../scripts/mcp/anysearch_mcp.py)。它通过标准输入输出与客户端通信，将查询和网址发送给 AnySearch。使用 [AnySearch 技能](../skills/anysearch-skill/SKILL.md)时可单独按技能说明操作。
+需要让客户端直接调用搜索工具时，可使用[本地服务](../../scripts/mcp/anysearch_mcp.py)。它通过标准输入输出与客户端通信，将查询和网址发送给 AnySearch。使用 [AnySearch 技能](../../skills/anysearch-skill/SKILL.md)时可单独按技能说明操作。
 
 ## 配置本地搜索服务
 
@@ -25,4 +25,4 @@
 
 两个搜索脚本都会先读取脚本真实目录下的 `scripts/mcp/.env`，再读取仓库根 `.env`。同名非空值以后读到的为准，文件值覆盖进程环境变量。轮换密钥后若未生效，检查两处是否重复配置并重启。不要提交密钥。
 
-[根配置](../.mcp.json)为空，[服务清单](../mcp/manifest.json)中的条目默认禁用。清单里的 `{env:SKILLS_ROOT}` 需要客户端支持变量替换并设置仓库绝对路径。无需把整个清单复制进客户端。`npm run mcp:check` 只检查仓库文件，不启动服务或验证密钥。
+[根配置](../../.mcp.json)为空，[服务清单](../../mcp/manifest.json)中的条目默认禁用。清单里的 `{env:SKILLS_ROOT}` 需要客户端支持变量替换并设置仓库绝对路径。无需把整个清单复制进客户端。`npm run mcp:check` 只检查仓库文件，不启动服务或验证密钥。

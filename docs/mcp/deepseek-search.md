@@ -1,8 +1,8 @@
 # 接入 DeepSeek 搜索与网页读取
 
-[本地服务](../scripts/mcp/deepseek_search_mcp.py)通过标准输入输出接入客户端，向 DeepSeek 发送查询或网址。使用前确认有权发送相应内容，并核对账户额度和计费规则。
+[本地服务](../../scripts/mcp/deepseek_search_mcp.py)通过标准输入输出接入客户端，向 DeepSeek 发送查询或网址。使用前确认有权发送相应内容，并核对账户额度和计费规则。
 
-1. 准备 `uv` 和 Python 3.11 或以上。为客户端进程设置必需的 `DEEPSEEK_API_KEY`。如果本地有 `.env`，先核对[覆盖顺序](AnySearch_MCP_Devin.md#配置边界与排错)。
+1. 准备 `uv` 和 Python 3.11 或以上。为客户端进程设置必需的 `DEEPSEEK_API_KEY`。如果本地有 `.env`，先核对[覆盖顺序](anysearch-devin.md#配置边界与排错)。
 2. 在使用 `mcpServers` 的客户端配置中合并以下条目。将占位符替换为仓库的绝对路径。使用其他配置格式时，保留等价的 `uv run` 启动命令。首次运行可能下载脚本内声明的依赖。
 
 ```json

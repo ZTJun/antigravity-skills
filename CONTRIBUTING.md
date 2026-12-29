@@ -16,6 +16,7 @@ npm run diff        # 列出已暂存、未暂存和未跟踪文件，不展示�
 
 ## 修改与提交前核对
 
-- 新增、更新或归档技能：按[技能维护流程](docs/Skill_Lifecycle.md)调整来源与索引。`npm run sync -- science-skills` 仅预览，确认后加 `--apply` 才写入。
-- 修改角色或快捷指令：核对[角色分工](docs/Agent_Guidelines.md)和[指令行为](docs/Command_Guidelines.md)。修改服务时保持[根配置](.mcp.json)为空、[清单](mcp/manifest.json)中的服务禁用。
-- 说明改动原因、影响范围、测试结果和未验证的行为。逐项检查差异，避免提交密钥、个人路径和机器配置。涉及第三方内容时，请附来源、适用许可、改动内容与日期，并保留[原作者声明](docs/Skill_Guidelines.md#第三方来源与署名)。
+- 新增、更新或归档技能：按[技能维护流程](docs/maintenance/lifecycle.md)调整来源与索引。`npm run sync -- science-skills` 仅预览，确认后加 `--apply` 才写入。
+- 修改角色或快捷指令：核对[角色分工](docs/guides/agents.md)和[指令行为](docs/guides/commands.md)。修改服务时保持[根配置](.mcp.json)为空、[清单](mcp/manifest.json)中的服务禁用。
+- 整理文档：仓库级说明按用途放入 `docs/guides/`、`docs/maintenance/`、`docs/mcp/` 或 `docs/licenses/`，更新[文档导航](docs/README.md)及引用。单个技能运行时需要的说明放在技能目录内，保证复制后仍可读取。不要为了分类改变 `skills/<目录>/SKILL.md` 的层级。
+- 说明改动原因、影响范围、测试结果和未验证的行为。逐项检查差异，避免提交密钥、个人路径和机器配置。涉及第三方内容时，请附来源、适用许可、改动内容与日期，并保留[原作者声明](docs/licenses/README.md)。

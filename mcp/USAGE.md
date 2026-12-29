@@ -8,8 +8,8 @@
 
 | 服务 | 相对仓库根目录的链接目标 |
 | --- | --- |
-| `deepseek-search` | `scripts/mcp/deepseek_search_mcp.py` |
-| `anysearch` | `scripts/mcp/anysearch_mcp.py` |
+| [DeepSeek 搜索与网页读取](../docs/mcp/deepseek-search.md)（`deepseek-search`） | `scripts/mcp/deepseek_search_mcp.py` |
+| [AnySearch 的 Devin 配置示例](../docs/mcp/anysearch-devin.md)（`anysearch`） | `scripts/mcp/anysearch_mcp.py` |
 
 使用软链时，先确认目标文件存在且链接名未被占用，再让各端通过 `uv run` 调用各自的链接。两端分别保留私密配置、凭据和启用状态，不要软链整份配置或 `.env`。脚本会先解析软链，再读取脚本目录及仓库根目录的 `.env`；文件值可能覆盖两端各自的进程环境。需要隔离凭据时，请确保这两处没有同名变量。
 
