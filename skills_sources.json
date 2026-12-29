@@ -275,48 +275,18 @@
         ]
     },
     {
-        "name": "minimax-docx",
-        "enabled": false,
-        "repo_url": "https://github.com/SeaWork-Labs/minimax-docx.git",
+        "name": "minimax-skills",
+        "repo_url": "https://github.com/MiniMax-AI/skills.git",
         "branch": "main",
+        "sparse_checkout": true,
         "copy_rules": [
-            {
-                "source": "skills/minimax-docx/payload",
-                "dest": "skills/minimax-docx",
-                "exclude": [
-                    ".DS_Store"
-                ]
-            }
-        ]
-    },
-    {
-        "name": "minimax-xlsx",
-        "enabled": false,
-        "repo_url": "https://github.com/SeaWork-Labs/minimax-xlsx.git",
-        "branch": "main",
-        "copy_rules": [
-            {
-                "source": "skills/minimax-xlsx/payload",
-                "dest": "skills/minimax-xlsx",
-                "exclude": [
-                    ".DS_Store"
-                ]
-            }
-        ]
-    },
-    {
-        "name": "pptx-generator",
-        "enabled": false,
-        "repo_url": "https://github.com/SeaWork-Labs/pptx-generator.git",
-        "branch": "main",
-        "copy_rules": [
-            {
-                "source": "skills/pptx-generator/payload",
-                "dest": "skills/pptx-generator",
-                "exclude": [
-                    ".DS_Store"
-                ]
-            }
+            {"source": "skills/minimax-docx", "dest": "skills/minimax-docx"},
+            {"source": "skills/minimax-xlsx", "dest": "skills/minimax-xlsx"},
+            {"source": "skills/pptx-generator", "dest": "skills/pptx-generator"},
+            {"source": "skills/minimax-pdf", "dest": "skills/minimax-pdf"},
+            {"source": "LICENSE", "dest": "skills/minimax-xlsx"},
+            {"source": "LICENSE", "dest": "skills/pptx-generator"},
+            {"source": "LICENSE", "dest": "skills/minimax-pdf"}
         ]
     },
     {

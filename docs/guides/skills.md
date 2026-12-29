@@ -11,6 +11,7 @@
 | 按 Word 模板制作报告 | [office-workflow CLI](../../skills/office-workflow/README.md)、[minimax-docx](../../skills/minimax-docx/SKILL.md) | 核对模板、内容控件、字体与脱敏边界。 |
 | 检查工作簿、修改公式或图表 | [minimax-xlsx](../../skills/minimax-xlsx/SKILL.md)、[OfficeCli](../../skills/OfficeCli/SKILL.md) | 在副本上检查[公式与图表联动](../../skills/office-workflow/references/excel.md)。 |
 | 在 PowerPoint 里逐项编辑 | [pptx-generator](../../skills/pptx-generator/SKILL.md) | 提供模板并指明哪些文字、表格和形状需要编辑。 |
+| 独立制作 PDF、重排或填表 | [minimax-pdf](../../skills/minimax-pdf/SKILL.md) | 部分脚本缺依赖时会自动安装，封面可能联网加载字体。先核准环境与网络权限。字段盘点会输出已有值，只对脱敏副本操作；实名填充留在本地，交由本人验收。 |
 | 演示代码和交互示例 | [slidev](../../skills/slidev/SKILL.md) | 可编辑 Markdown 和 Vue 源文件。普通 PPTX 导出为图片；[可编辑导出](../../skills/slidev/references/core-exporting.md)也可能局部降级。 |
 | 浏览器直接播放幻灯片 | [frontend-slides](../../skills/frontend-slides/SKILL.md) | 离线播放前检查字体和媒体。 |
 | 把 Markdown 报告重组为中文专题页 | [sn-md-to-html-report](../../skills/sn-md-to-html-report/SKILL.md) | 允许调整原文顺序和结构。 |

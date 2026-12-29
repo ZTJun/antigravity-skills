@@ -1,18 +1,26 @@
 ---
 name: minimax-docx
-description: |
-  Professional DOCX document creation, editing, and formatting using OpenXML SDK (.NET). Three pipelines: (A) create new documents from scratch, (B) fill/edit content in existing documents, (C) apply template formatting with XSD validation gate-check. MUST use this skill whenever the user wants to produce, modify, or format a Word document — including when they say "write a report", "draft a proposal", "make a contract", "fill in this form", "reformat to match this template", or any task whose final output is a .docx file. Even if the user doesn't mention "docx" explicitly, if the task implies a printable/formal document, use this skill.
-version: 1.0.0
 license: MIT
+disable-model-invocation: true
 metadata:
-  version: 1.0.0
+  opencode/autoinvoke: false
+  version: "1.0.0"
   category: document-processing
   author: MiniMaxAI
   sources:
-    - ECMA-376 Office Open XML File Formats
-    - GB/T 9704-2012 Layout Standard for Official Documents
-    - IEEE / ACM / APA / MLA / Chicago / Turabian Style Guides
-    - Springer LNCS / Nature / HBR Document Templates
+    - "ECMA-376 Office Open XML File Formats"
+    - "GB/T 9704-2012 Layout Standard for Official Documents"
+    - "IEEE / ACM / APA / MLA / Chicago / Turabian Style Guides"
+    - "Springer LNCS / Nature / HBR Document Templates"
+description: >
+  Professional DOCX document creation, editing, and formatting using OpenXML SDK (.NET).
+  Three pipelines: (A) create new documents from scratch, (B) fill/edit content in existing
+  documents, (C) apply template formatting with XSD validation gate-check.
+  MUST use this skill whenever the user wants to produce, modify, or format a Word document —
+  including when they say "write a report", "draft a proposal", "make a contract",
+  "fill in this form", "reformat to match this template", or any task whose final output
+  is a .docx file. Even if the user doesn't mention "docx" explicitly, if the task
+  implies a printable/formal document, use this skill.
 ---
 
 # minimax-docx
@@ -23,22 +31,17 @@ Create, edit, and format DOCX documents via CLI tools or direct C# scripts built
 
 **First time:** `bash scripts/setup.sh` (or `powershell scripts/setup.ps1` on Windows, `--minimal` to skip optional deps).
 
-**First operation in session:** `bash scripts/env_check.sh` — do not proceed if `NOT READY`. (Skip on subsequent operations within the same session.)
+**First operation in session:** `scripts/env_check.sh` — do not proceed if `NOT READY`. (Skip on subsequent operations within the same session.)
 
 ## Quick Start: Direct C# Path
 
-When the task requires structural document manipulation (custom styles, complex tables, multi-section layouts, headers/footers, TOC, images), write C# directly instead of wrestling with CLI limitations. The CLI ships no script-runner subcommand, so create a console project that references the bundled `Core` library:
-
-```bash
-dotnet new console -o scripts/dotnet/task
-dotnet add scripts/dotnet/task reference \
-  scripts/dotnet/MiniMaxAIDocx.Core/MiniMaxAIDocx.Core.csproj
-dotnet run --project scripts/dotnet/task
-```
-
-`Program.cs` in that project uses the OpenXML SDK types the `Core` project already references:
+When the task requires structural document manipulation (custom styles, complex tables, multi-section layouts, headers/footers, TOC, images), write C# directly instead of wrestling with CLI limitations. Use this scaffold:
 
 ```csharp
+// File: scripts/dotnet/task.csx  (or a new .cs in a Console project)
+// dotnet run --project scripts/dotnet/MiniMaxAIDocx.Cli -- run-script task.csx
+#r "nuget: DocumentFormat.OpenXml, 3.2.0"
+
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -88,9 +91,9 @@ If the request spans multiple pipelines, run them sequentially (e.g., Create the
 
 ## Pre-processing
 
-Convert `.doc` → `.docx` if needed: `bash scripts/doc_to_docx.sh input.doc output_dir/`
+Convert `.doc` → `.docx` if needed: `scripts/doc_to_docx.sh input.doc output_dir/`
 
-Preview before editing (avoids reading raw XML): `bash scripts/docx_preview.sh document.docx`
+Preview before editing (avoids reading raw XML): `scripts/docx_preview.sh document.docx`
 
 Analyze structure for editing scenarios: `$CLI analyze --input document.docx`
 
@@ -167,11 +170,11 @@ $CLI validate --input doc.docx --xsd assets/xsd/wml-subset.xsd
 If XSD still fails, fall back to business rules + preview:
 ```bash
 $CLI validate --input doc.docx --business
-bash scripts/docx_preview.sh doc.docx
+scripts/docx_preview.sh doc.docx
 # Verify: font contamination=0, table count correct, drawing count correct, sectPr count correct
 ```
 
-Final preview: `bash scripts/docx_preview.sh doc.docx`
+Final preview: `scripts/docx_preview.sh doc.docx`
 
 ## Critical rules
 

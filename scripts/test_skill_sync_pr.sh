@@ -173,7 +173,54 @@ if grep -Eq 'contents: write|pull-requests: write|pull_request_target|secrets\.'
 
 jq -r '.scripts.test' "$ROOT/package.json" | grep -Fq "unittest discover -s scripts/mcp/tests -p 'test_*.py' -v"
 
-jq -e '[.[] | select(.enabled == false) | .name] | sort == ["minimax-docx","minimax-xlsx","pdfkit-py","pptx-generator"]' "$ROOT/skills_sources.json" >/dev/null
+jq -e '[.[] | select(.enabled == false) | .name] == ["pdfkit-py"]' "$ROOT/skills_sources.json" >/dev/null
+jq -e '.[] | select(.name=="minimax-skills") | .sparse_checkout and .branch=="main" and .repo_url=="https://github.com/MiniMax-AI/skills.git"' "$ROOT/skills_sources.json" >/dev/null
+# Exercise the real copy rules against a small, non-executable upstream fixture.
+mkdir -p "$TMP/mini/skills" "$TMP/consumer"
+cd "$TMP/mini"
+git init -q -b main
+printf 'MIT fixture\n' > LICENSE
+for name in minimax-docx minimax-xlsx minimax-pdf pptx-generator unrelated; do
+    mkdir -p "skills/$name"
+    printf '%s\n' '---' "name: $name" 'description: example' 'metadata:' '  version: "1"' '---' 'body' > "skills/$name/SKILL.md"
+done
+printf 'Word licence\n' > skills/minimax-docx/LICENSE
+printf 'script fixture\n' > skills/minimax-docx/example.sh
+chmod +x skills/minimax-docx/example.sh
+for project in MiniMaxAIDocx.Cli MiniMaxAIDocx.Core; do
+    dir="skills/minimax-docx/scripts/dotnet/$project"
+    mkdir -p "$dir"
+    printf '<TargetFramework>net8.0</TargetFramework>\n' > "$dir/$project.csproj"
+done
+git add LICENSE skills
+git -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm fixture
+git config uploadpack.allowFilter true
+cd "$TMP/consumer"
+git init -q -b main
+jq --arg url "file://$TMP/mini" '[.[] | select(.name=="minimax-skills") | .repo_url=$url]' "$ROOT/skills_sources.json" > skills_sources.json
+bash "$ROOT/scripts/sync_skills.sh" minimax-skills
+test ! -e skills/unrelated
+test -x skills/minimax-docx/example.sh
+cmp skills/minimax-docx/LICENSE "$TMP/mini/skills/minimax-docx/LICENSE"
+for name in minimax-xlsx minimax-pdf pptx-generator; do cmp "skills/$name/LICENSE" "$TMP/mini/LICENSE"; done
+for name in minimax-docx minimax-xlsx minimax-pdf pptx-generator; do
+    grep -Fxq '  opencode/autoinvoke: false' "skills/$name/SKILL.md"
+    grep -Fxq 'disable-model-invocation: true' "skills/$name/SKILL.md"
+done
+for file in skills/minimax-docx/scripts/dotnet/*/*.csproj; do grep -Fq '<TargetFrameworks>net8.0;net10.0</TargetFrameworks>' "$file"; done
+git add skills
+bash "$ROOT/scripts/sync_skills.sh" minimax-skills
+git diff --exit-code -- skills
+printf 'local edit\n' >> skills/minimax-pdf/SKILL.md
+expect_failure bash "$ROOT/scripts/sync_skills.sh" minimax-skills
+grep -Fxq 'local edit' skills/minimax-pdf/SKILL.md
+entry=skills/minimax-xlsx/SKILL.md
+for field in '"disable-model-invocation": false' "  'opencode/autoinvoke': true"; do
+    printf '%s\n' '---' 'name: minimax-xlsx' 'metadata:' '  version: "1"' "$field" '---' 'body' > "$TMP/mini/$entry"
+    git -C "$TMP/mini" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm 'change upstream invocation' -- "$entry"
+    expect_failure bash "$ROOT/scripts/sync_skills.sh" minimax-skills --preview
+    grep -Fq 'minimax-xlsx: review changed upstream frontmatter' "$TMP/expected-failure.log"
+done
 jq -e '.[] | select(.name=="sn-md-to-html-report") | .sparse_checkout == true' "$ROOT/skills_sources.json" >/dev/null
 if grep -q '"baoyu-image-cards"' "$ROOT/skills_sources.json"; then exit 1; fi
 test -f "$ROOT/LICENSE-MIT"

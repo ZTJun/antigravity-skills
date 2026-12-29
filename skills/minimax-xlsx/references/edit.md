@@ -47,7 +47,7 @@ The XML direct-edit approach is safe because it operates on the raw bytes. You o
 ### Step 1 — Unpack
 
 ```bash
-python3 scripts/xlsx_unpack.py input.xlsx /tmp/xlsx_work/
+python3 SKILL_DIR/scripts/xlsx_unpack.py input.xlsx /tmp/xlsx_work/
 ```
 
 The script unzips the xlsx, pretty-prints every XML and `.rels` file, and prints a categorized inventory of key files plus a warning if high-risk content is detected (VBA, pivot tables, charts).
@@ -122,8 +122,8 @@ After any change that shifts row or column positions, audit all affected XML reg
 ### Step 6 — Pack and Validate
 
 ```bash
-python3 scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
-python3 scripts/formula_check.py output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
+python3 SKILL_DIR/scripts/formula_check.py output.xlsx
 ```
 
 The pack script validates XML well-formedness before creating the ZIP. Fix any reported parse errors before packing. After packing, run `formula_check.py` to confirm no formula errors were introduced.
@@ -508,18 +508,18 @@ Inserting a row at position N shifts all rows from N downward. Every reference t
 
 ```bash
 # Insert 1 row at row 5: all rows 5 and below shift down by 1
-python3 scripts/xlsx_shift_rows.py /tmp/xlsx_work/ insert 5 1
+python3 SKILL_DIR/scripts/xlsx_shift_rows.py /tmp/xlsx_work/ insert 5 1
 
 # Delete 1 row at row 8: all rows 9 and above shift up by 1
-python3 scripts/xlsx_shift_rows.py /tmp/xlsx_work/ delete 8 1
+python3 SKILL_DIR/scripts/xlsx_shift_rows.py /tmp/xlsx_work/ delete 8 1
 ```
 
 The script updates in one pass: `<row r="...">` attributes, `<c r="...">` cell addresses, all `<f>` formula text across every worksheet, `<mergeCell>` ranges, `<conditionalFormatting sqref="...">`, `<dataValidation sqref="...">`, `<dimension ref="...">`, table `ref` attributes in `xl/tables/`, chart series ranges in `xl/charts/`, and pivot cache source ranges in `xl/pivotCaches/`.
 
 **After running the shift script, always repack and validate:**
 ```bash
-python3 scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
-python3 scripts/formula_check.py output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
+python3 SKILL_DIR/scripts/formula_check.py output.xlsx
 ```
 
 **What the script does NOT update (review manually):**
@@ -648,14 +648,14 @@ Never skip validation. Even a one-character change in a formula can cause cascad
 
 ```bash
 # Pack
-python3 scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_work/ output.xlsx
 
 # Static formula validation (always run)
-python3 scripts/formula_check.py output.xlsx
+python3 SKILL_DIR/scripts/formula_check.py output.xlsx
 
 # Dynamic validation (if LibreOffice available)
-python3 scripts/libreoffice_recalc.py output.xlsx /tmp/recalc.xlsx
-python3 scripts/formula_check.py /tmp/recalc.xlsx
+python3 SKILL_DIR/scripts/libreoffice_recalc.py output.xlsx /tmp/recalc.xlsx
+python3 SKILL_DIR/scripts/formula_check.py /tmp/recalc.xlsx
 ```
 
 If `formula_check.py` reports any error:

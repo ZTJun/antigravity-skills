@@ -60,7 +60,7 @@ Run `$CLI analyze --input template.docx` or manually inspect:
 
 ```bash
 # Quick structure scan
-bash scripts/docx_preview.sh template.docx
+scripts/docx_preview.sh template.docx
 ```
 
 Identify these zones in the template:

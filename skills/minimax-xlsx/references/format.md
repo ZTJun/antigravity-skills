@@ -453,7 +453,7 @@ After appending, cross-sheet reference currency cells use `s="13"`.
 ### 6.2 Step 1 — Unpack
 
 ```bash
-python3 scripts/xlsx_unpack.py input.xlsx /tmp/xlsx_fmt/
+python3 SKILL_DIR/scripts/xlsx_unpack.py input.xlsx /tmp/xlsx_fmt/
 ```
 
 If the script is unavailable, unpack manually:
@@ -517,12 +517,12 @@ For consecutive rows of the same type, row-level default styles can be used to r
 # The pack script validates styles.xml and sheet XML legality before packaging; it aborts and reports on errors
 
 # Style audit (optional, audit the entire unpacked directory after formatting is complete)
-python3 scripts/style_audit.py /tmp/xlsx_fmt/unpacked/
+python3 SKILL_DIR/scripts/style_audit.py /tmp/xlsx_fmt/unpacked/
 
 # Formula error static scan (must specify a single .xlsx file, does not accept directories)
 # Pack first, then scan:
-python3 scripts/xlsx_pack.py /tmp/xlsx_fmt/unpacked/ /tmp/output.xlsx
-python3 scripts/formula_check.py /tmp/output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_fmt/unpacked/ /tmp/output.xlsx
+python3 SKILL_DIR/scripts/formula_check.py /tmp/output.xlsx
 ```
 
 Manual style reference integrity check:
@@ -538,7 +538,7 @@ grep 'cellXfs count' /tmp/xlsx_fmt/unpacked/xl/styles.xml
 ### 6.8 Step 7 — Pack
 
 ```bash
-python3 scripts/xlsx_pack.py /tmp/xlsx_fmt/unpacked/ output.xlsx
+python3 SKILL_DIR/scripts/xlsx_pack.py /tmp/xlsx_fmt/unpacked/ output.xlsx
 ```
 
 If the script is unavailable, pack manually:
