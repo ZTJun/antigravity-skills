@@ -23,6 +23,9 @@
 # Usage:
 #   sh scripts/phase-status.sh <phase-number> <pending|in_progress|complete>
 #
+# <phase-number> is a number with an optional single letter suffix (1, 1b).
+# The suffix is case-sensitive.
+#
 # Exits 1 with a message if the phase does not exist or the status is invalid.
 
 set -u
@@ -42,10 +45,11 @@ if [ -z "${PHASE_NUM}" ] || [ -z "${NEW_STATUS}" ]; then
     exit 1
 fi
 
-# Validate phase number is a positive integer.
-case "${PHASE_NUM}" in
+# Validate the phase number: digits with an optional single letter suffix.
+# List the letters: in some locales the range A-Z also matches accented ones.
+case "${PHASE_NUM%[ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz]}" in
     ''|*[!0-9]*)
-        printf "[phase-status] phase number must be a positive integer, got '%s'.\n" "${PHASE_NUM}" >&2
+        printf "[phase-status] phase must be a number with an optional letter suffix (1, 1b), got '%s'.\n" "${PHASE_NUM}" >&2
         exit 1
         ;;
 esac
@@ -142,7 +146,7 @@ if [ "${lock_rc}" -ne 0 ]; then
 fi
 
 # Confirm the phase heading exists while holding the same lock as the rewrite.
-if ! grep -qE "###[[:blank:]]+Phase[[:blank:]]+${PHASE_NUM}([^0-9]|$)" "${PLAN_FILE}" 2>/dev/null; then
+if ! grep -qE "###[[:blank:]]+Phase[[:blank:]]+${PHASE_NUM}([^0-9A-Za-z_.-]|[.-]([^0-9]|$)|$)" "${PLAN_FILE}" 2>/dev/null; then
     printf "[phase-status] Phase %s not found in %s.\n" "${PHASE_NUM}" "${PLAN_FILE}" >&2
     exit 1
 fi
@@ -156,7 +160,8 @@ rewrite() {
     LC_ALL=C awk -v target="${PHASE_NUM}" -v newstatus="${NEW_STATUS}" '
         BEGIN {
             BINMODE = 3  # Preserve CRLF records on Windows awk.
-            # Match the requested number, never a prefix of 20, 2a or 2.1.
+            ORS = ""     # Emit separators between records, not after the last.
+            # Match the requested phase exactly: 2 never matches 20, 2a or 2.1.
             target_heading = "^ ? ? ?###[ \t]+Phase[ \t]+" target "([^0-9A-Za-z_.-]|[.-]([^0-9]|$)|$)"
         }
         # Mask inline HTML comments while preserving offsets for the phase writer.
@@ -251,8 +256,9 @@ rewrite() {
             return 0
         }
         {
+            if (NR > 1) printf "\n"
             line = $0
-            if (NR == 1) sub(/^\357\273\277/, "", line)
+            bom = (NR == 1 && sub(/^\357\273\277/, "", line)) ? 3 : 0
             sub(/\r$/, "", line)
             if (scan_plan_line(line)) { print; next }
             line = visible_line
@@ -262,8 +268,20 @@ rewrite() {
             }
             if (in_block && newstatus == "complete" && open_task && !first_open_line) first_open_line = NR
             if (in_block && !done && match(line, /\*\*Status:\*\*/)) {
-                # Use the original record to retain any BOM and original line ending.
-                $0 = substr($0, 1, RSTART - 1) "**Status:** " newstatus ($0 ~ /\r$/ ? "\r" : "")
+                # Replace only the value. A note or comment after it stays, and
+                # the original record retains any BOM and original line ending.
+                value_at = RSTART + RLENGTH
+                old_value = tolower(substr(line, value_at))
+                value_at += bom
+                separator = " "
+                if (match(old_value, /^[ \t]*(pending|in_progress|complete)([^a-z0-9_]|$)/)) {
+                    # The leading spaces may mask a comment before the value.
+                    match(old_value, /[a-z_]+/)
+                    if (RSTART > 1) separator = ""
+                    value_at += RSTART - 1
+                    old_value = substr(old_value, RSTART, RLENGTH)
+                } else sub(/[ \t]+$/, "", old_value)
+                $0 = substr($0, 1, value_at - 1) separator newstatus substr($0, value_at + length(old_value))
                 done = 1
             }
             print
@@ -279,7 +297,10 @@ rewrite() {
             }
             if (!done) exit 3
         }
-    ' "${src}" > "${dst}"
+    ' "${src}" > "${dst}" || return $?
+    # POSIX awk does not say whether the last record ended with LF.
+    last_byte="$(tail -c 1 < "${src}")" || return 1
+    [ -n "$last_byte" ] || printf '\n' >> "${dst}"
 }
 
 # mktemp creates an exclusive sibling; never overwrite or remove a
@@ -287,6 +308,26 @@ rewrite() {
 TMP_FILE="$(mktemp "${PLAN_FILE}.tmp.XXXXXXXX")" || {
     printf '[phase-status] Could not create a private temporary file.\n' >&2
     exit 1
+}
+
+# mktemp creates the file 0600 and the rename would leave the plan that way.
+# Copy only ordinary permissions. A new inode must not inherit special bits.
+# If either stat fails, keep the replacement private.
+copy_plan_mode() {
+    plan_attrs="$(stat -c '%g %a' "${PLAN_FILE}" 2>/dev/null ||
+        stat -f '%g %Lp' "${PLAN_FILE}" 2>/dev/null)" || return 0
+    plan_group="${plan_attrs% *}"
+    plan_mode=$((0${plan_attrs#* } & 0777))
+    tmp_group="$(stat -c '%g' "${TMP_FILE}" 2>/dev/null ||
+        stat -f '%g' "${TMP_FILE}" 2>/dev/null)" || return 0
+    if [ "${tmp_group}" != "${plan_group}" ] &&
+        ! chgrp "${plan_group}" "${TMP_FILE}" 2>/dev/null; then
+        # Users may move between the group and other classes in either
+        # direction. Grant both only the permissions they had in common.
+        shared=$(( (plan_mode >> 3) & plan_mode & 07 ))
+        plan_mode=$(( (plan_mode & 0700) | (shared << 3) | shared ))
+    fi
+    chmod "$(printf '%o' "${plan_mode}")" "${TMP_FILE}" 2>/dev/null || true
 }
 
 do_write() {
@@ -297,6 +338,7 @@ do_write() {
         fi
         return 1
     }
+    copy_plan_mode
     mv -f "${TMP_FILE}" "${PLAN_FILE}"
 }
 
