@@ -24,7 +24,8 @@
     Exits 1 with a message if the phase does not exist or the status is invalid.
 
 .PARAMETER Phase
-    Phase number (positive integer).
+    Phase number with an optional single letter suffix (1, 1b).
+    The suffix is case-sensitive.
 
 .PARAMETER Status
     New status: pending, in_progress, or complete.
@@ -230,9 +231,9 @@ function Exit-PwfDirectoryLock {
     }
 }
 
-# Validate phase number is a positive integer.
-if ($Phase -notmatch '^[0-9]+$') {
-    Write-Error ("[phase-status] phase number must be a positive integer, got '" + $Phase + "'.")
+# Validate the phase number: digits with an optional single letter suffix.
+if ($Phase -cnotmatch '^[0-9]+[A-Za-z]?$') {
+    Write-Error ("[phase-status] phase must be a number with an optional letter suffix (1, 1b), got '" + $Phase + "'.")
     exit 1
 }
 
@@ -274,19 +275,21 @@ try {
         exit 75
     }
     if ($windowsHost) { [PwfResolverNative]::CheckWriterFile($planFile) }
-    $lines = Get-Content -LiteralPath $planFile -Encoding UTF8
+    $lines = Get-Content -LiteralPath $planFile -Encoding UTF8 -Raw
 
-    # Match the requested number, never a prefix of 20, 2a or 2.1.
+    # Match the requested phase exactly: 2 never matches 20, 2a or 2.1.
     $headingRe = '^ {0,3}###[ \t]+Phase[ \t]+' + $Phase + '([^0-9A-Za-z_.-]|[.-]([^0-9]|$)|$)'
     $scan = @{ ListColumns = New-Object 'System.Collections.Generic.Stack[int]'; Fence = ''; FenceLength = 0; FenceBase = 0; OpenTask = $false; InComment = $false; Visible = "" }
     $inBlock = $false
     $found = $false
     $statusIndex = -1
-    $statusColumn = -1
+    $valueColumn = -1
+    $oldValue = ''
     $firstOpenLine = 0
-    $out = @($lines)
+    # Keep each line ending, including a missing newline on the final record.
+    $out = @($lines -split '(?<=\n)|(?<=\r)(?!\n)')
     for ($i = 0; $i -lt $out.Count; $i++) {
-        $line = $out[$i]
+        $line = $out[$i].TrimEnd("`r", "`n")
         if (Test-HiddenPlanLine $line $scan) { continue }
         $line = $scan.Visible
         if ($line -match '^ {0,3}#{1,3}(?:[ \t]|$)') {
@@ -302,7 +305,8 @@ try {
             $column = $line.IndexOf('**Status:**', [StringComparison]::Ordinal)
             if ($column -ge 0) {
                 $statusIndex = $i
-                $statusColumn = $column
+                $valueColumn = $column + '**Status:**'.Length
+                $oldValue = $line.Substring($valueColumn)
             }
         }
     }
@@ -316,8 +320,17 @@ try {
     if ($statusIndex -lt 0) {
         throw ("No **Status:** line found for Phase " + $Phase + ".")
     }
-    $out[$statusIndex] = $out[$statusIndex].Substring(0, $statusColumn) + '**Status:** ' + $Status
-    # Atomic-enough swap: write temp, then move over the target.
+    # Spaces in the masked line may stand for comments before the value.
+    $separator = ' '
+    if ($oldValue -match '^([ \t]*)(pending|in_progress|complete)(?![A-Za-z0-9_])') {
+        $valueColumn += $Matches[1].Length
+        if ($Matches[1].Length) { $separator = '' }
+        $valueLength = $Matches[2].Length
+    } else {
+        $valueLength = $oldValue.TrimEnd(' ', "`t").Length
+    }
+    $statusLine = $out[$statusIndex]
+    $out[$statusIndex] = $statusLine.Substring(0, $valueColumn) + $separator + $Status + $statusLine.Substring($valueColumn + $valueLength)
     # Write BOM-less UTF-8 (platform-major): Set-Content -Encoding utf8 on
     # Windows PowerShell 5.1 prepends a UTF-8 BOM (EF BB BF). The temp file
     # then replaces task_plan.md, so every phase-status call from PS 5.1
@@ -332,10 +345,15 @@ try {
     $tmpFile = $candidate
     try {
         $output = [IO.StreamWriter]::new($stream, $utf8NoBom)
-        try { foreach ($line in $out) { $output.WriteLine($line) } }
+        try { foreach ($line in $out) { $output.Write($line) } }
         finally { $output.Dispose() }
     } finally { $stream.Dispose() }
-    Move-Item -LiteralPath $tmpFile -Destination $planFile -Force
+    if ($windowsHost) {
+        # Move-Item -Force can delete the original before a sharing violation.
+        [IO.File]::Replace($tmpFile, $planFile, [NullString]::Value)
+    } else {
+        Move-Item -LiteralPath $tmpFile -Destination $planFile -Force
+    }
     $tmpFile = $null
 } catch {
     [Console]::Error.WriteLine("[phase-status] " + $_.Exception.Message)
